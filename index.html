@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy retrofit payback model</title>
+<meta name="claude:search" content="A screening calculator for energy efficiency retrofits at a UK site. You enter annual energy spend, region, sector and which measures you are considering (LED lighting, solar PV, heat pumps, controls, insulation and others), and it returns capex, annual savings, simple and discounted payback, IRR, NPV and the effect on exit value using an EBITDA multiple. Built for a portfolio company CFO doing a first pass before a site survey. Every assumption is exposed and editable.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a two-column instrument — inputs rail left, results ledger right, collapsing to one column on phones. */
+:root {
+  color-scheme: light;
+  --plane:        #f4f4f1;
+  --surface:      #ffffff;
+  --surface-sunk: #fafaf8;
+  --ink:          #1a1c1a;
+  --ink-soft:     #5e635e;
+  --ink-faint:    #8c918c;
+  --rule:         #e0e1dc;
+  --rule-strong:  #c6c8c1;
+  --accent:       #1f6f5c;
+  --accent-soft:  #e8f1ee;
+  --series-1:     #257de0;
+  --series-2:     #f47230;
+  --good:         #0aac23;
+  --good-ink:     #006c10;
+  --warning:      #fbb315;
+  --critical:     #dc3c3d;
+  --grid:         #e7e7e7;
+  --baseline:     #c2c2c2;
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --plane:        #0b0b0b;
+    --surface:      #191919;
+    --surface-sunk: #141414;
+    --ink:          #efefef;
+    --ink-soft:     #9c9c9c;
+    --ink-faint:    #767a76;
+    --rule:         #2e302e;
+    --rule-strong:  #474747;
+    --accent:       #4cb79a;
+    --accent-soft:  #16302a;
+    --series-1:     #338ced;
+    --series-2:     #e76624;
+    --good:         #0aac23;
+    --good-ink:     #53c556;
+    --warning:      #fbb315;
+    --critical:     #eb6263;
+    --grid:         #303030;
+    --baseline:     #474747;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --plane:        #0b0b0b;
+  --surface:      #191919;
+  --surface-sunk: #141414;
+  --ink:          #efefef;
+  --ink-soft:     #9c9c9c;
+  --ink-faint:    #767a76;
+  --rule:         #2e302e;
+  --rule-strong:  #474747;
+  --accent:       #4cb79a;
+  --accent-soft:  #16302a;
+  --series-1:     #338ced;
+  --series-2:     #e76624;
+  --good:         #0aac23;
+  --good-ink:     #53c556;
+  --warning:      #fbb315;
+  --critical:     #eb6263;
+  --grid:         #303030;
+  --baseline:     #474747;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--plane);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 1.7rem; line-height: 1.15; }
+h2 { font-size: 1.12rem; }
+h3 { font-size: 0.95rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 18px 64px; }
+
+header.masthead {
+  display: flex; flex-wrap: wrap; gap: 14px 24px;
+  align-items: flex-end; justify-content: space-between;
+  padding-bottom: 16px; margin-bottom: 20px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.masthead .eyebrow {
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-faint); margin-bottom: 4px;
+}
+.masthead p.standfirst { color: var(--ink-soft); font-size: 0.9rem; max-width: 60ch; margin-top: 6px; }
+
+.cols { display: grid; grid-template-columns: 335px minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 920px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 3px; padding: 16px;
+}
+.rail { display: flex; flex-direction: column; gap: 14px; }
+.panel > h2 { padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 12px; }
+
+label.field { display: block; margin-bottom: 11px; }
+label.field > span.lab {
+  display: flex; justify-content: space-between; gap: 8px; align-items: baseline;
+  font-size: 0.76rem; color: var(--ink-soft); margin-bottom: 4px;
+}
+label.field .hint { color: var(--ink-faint); font-size: 0.7rem; font-family: var(--mono); }
+input[type="number"], input[type="text"], select {
+  width: 100%; padding: 7px 9px; font-family: var(--mono); font-size: 0.86rem;
+  color: var(--ink); background: var(--surface-sunk);
+  border: 1px solid var(--rule-strong); border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+}
+select { font-family: var(--body); }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+.inline2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.measure {
+  display: flex; gap: 9px; align-items: flex-start;
+  padding: 8px 0; border-top: 1px solid var(--rule);
+}
+.measure:first-of-type { border-top: 0; }
+.measure input[type="checkbox"] { margin: 3px 0 0; width: 15px; height: 15px; accent-color: var(--accent); flex: none; }
+.measure .mname { font-size: 0.85rem; font-weight: 500; }
+.measure .mmeta { font-size: 0.72rem; color: var(--ink-faint); font-family: var(--mono); }
+.measure label { cursor: pointer; }
+
+details.assume { border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 10px; }
+details.assume summary {
+  cursor: pointer; font-size: 0.8rem; color: var(--accent); font-weight: 500; list-style-position: outside;
+}
+details.assume > div { padding-top: 12px; }
+.subhead {
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--ink-faint); margin: 14px 0 7px;
+}
+
+/* Summary tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+.tile { background: var(--surface); padding: 13px 14px; }
+.tile .k { font-size: 0.72rem; color: var(--ink-soft); margin-bottom: 3px; }
+.tile .v { font-family: var(--mono); font-size: 1.32rem; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+.tile .s { font-size: 0.7rem; color: var(--ink-faint); margin-top: 3px; font-family: var(--mono); }
+.tile .v.neg { color: var(--critical); }
+
+.block { margin-top: 22px; }
+.block > h2 { margin-bottom: 4px; }
+.block > p.note { color: var(--ink-soft); font-size: 0.82rem; margin-bottom: 12px; max-width: 72ch; }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 3px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+th, td { padding: 8px 11px; text-align: right; white-space: nowrap; border-top: 1px solid var(--rule); }
+th { font-weight: 500; font-size: 0.7rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; border-top: 0; background: var(--surface-sunk); }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 160px; }
+tbody td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+tbody td:first-child { font-family: var(--body); }
+tfoot td { font-weight: 600; border-top: 1px solid var(--rule-strong); font-family: var(--mono); font-variant-numeric: tabular-nums; background: var(--surface-sunk); }
+tfoot td:first-child { font-family: var(--body); }
+tr.dim td { color: var(--ink-faint); }
+
+.pill {
+  display: inline-block; font-size: 0.66rem; font-family: var(--mono);
+  padding: 1px 6px; border-radius: 2px; letter-spacing: 0.03em; vertical-align: 1px;
+}
+.pill.pass { background: var(--accent-soft); color: var(--good-ink); }
+.pill.fail { background: color-mix(in srgb, var(--critical) 14%, transparent); color: var(--critical); }
+
+.flags { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+.flag {
+  display: flex; gap: 9px; font-size: 0.8rem; padding: 9px 11px; border-radius: 3px;
+  background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--rule-strong);
+}
+.flag.warn { border-left-color: var(--warning); }
+.flag.bad  { border-left-color: var(--critical); }
+.flag .ficon { font-family: var(--mono); font-weight: 500; flex: none; }
+
+figure.chart { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 14px 14px 10px; }
+figure.chart figcaption { font-size: 0.78rem; color: var(--ink-soft); margin-bottom: 8px; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+button {
+  font-family: var(--body); font-size: 0.8rem; padding: 7px 13px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 2px;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+button:hover { border-color: var(--accent); }
+
+.grantrow { display: grid; grid-template-columns: 1fr 92px; gap: 8px; align-items: end; margin-bottom: 9px; }
+.caveat { font-size: 0.75rem; color: var(--ink-soft); background: var(--surface-sunk); border: 1px solid var(--rule); border-radius: 3px; padding: 10px 12px; margin-top: 10px; }
+.caveat strong { color: var(--ink); font-weight: 600; }
+ul.tight { margin: 6px 0 0; padding-left: 18px; }
+ul.tight li { margin-bottom: 3px; }
+
+footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--rule-strong); font-size: 0.78rem; color: var(--ink-soft); max-width: 78ch; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div>
+    <div class="eyebrow">Screening model &middot; United Kingdom &middot; pre-tax</div>
+    <h1>Energy retrofit payback model</h1>
+    <p class="standfirst">A first pass on a site's decarbonisation capex: what it costs, what it saves, when it pays back, and what the saving is worth at exit. Every coefficient below is an editable placeholder, not a quotation.</p>
+  </div>
+  <div class="btnrow" style="margin:0">
+    <button type="button" id="copyBtn">Copy summary</button>
+    <button type="button" id="resetBtn">Reset</button>
+  </div>
+</header>
+
+<div class="cols">
+
+  <!-- ============ INPUT RAIL ============ -->
+  <div class="rail">
+
+    <section class="panel">
+      <h2>The site</h2>
+      <label class="field">
+        <span class="lab">Annual energy spend <span class="hint">&pound;/yr</span></span>
+        <input type="number" id="spend" min="0" step="1000" value="480000">
+      </label>
+      <label class="field">
+        <span class="lab">Region <span class="hint">solar yield</span></span>
+        <select id="region"></select>
+      </label>
+      <label class="field">
+        <span class="lab">Sector <span class="hint">load profile</span></span>
+        <select id="sector"></select>
+      </label>
+      <div class="inline2">
+        <label class="field">
+          <span class="lab">Electricity <span class="hint">% spend</span></span>
+          <input type="number" id="elecShare" min="0" max="100" step="1" value="72">
+        </label>
+        <label class="field">
+          <span class="lab">Floor area <span class="hint">m&sup2;</span></span>
+          <input type="number" id="area" min="0" step="100" value="4500">
+        </label>
+      </div>
+      <p class="hint" style="font-size:0.72rem;color:var(--ink-faint);font-family:var(--mono)">Floor area is context only — it does not drive the model.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Measures considered</h2>
+      <div id="measureList"></div>
+      <p class="hint" style="font-size:0.72rem;color:var(--ink-faint);font-family:var(--mono);margin-top:10px">Measures are applied in sequence, each against the load the one before it left behind.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Grants</h2>
+      <div id="grantList"></div>
+      <div class="btnrow" style="margin-top:4px">
+        <button type="button" id="addGrant">Add a grant line</button>
+      </div>
+      <div class="caveat">
+        <strong>No grant is applied unless you enter it.</strong> UK support a PE-backed trading company might test, none of which this page checks eligibility for:
+        <ul class="tight">
+          <li><strong>IETF</strong> — energy-intensive manufacturing only, competitive windows.</li>
+          <li><strong>Smart Export Guarantee</strong> — a per-kWh export tariff, not capex. Already in the solar export price below.</li>
+          <li><strong>Climate Change Agreements</strong> — levy relief for qualifying sectors, not a grant.</li>
+          <li><strong>Salix / PSDS</strong> — public sector only. A portfolio company does not qualify.</li>
+          <li><strong>Boiler Upgrade Scheme</strong> — domestic and small non-domestic; most commercial sites fall outside.</li>
+          <li><strong>Full expensing / first-year allowances</strong> — a tax effect, excluded from this pre-tax model.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Financial frame</h2>
+      <div class="inline2">
+        <label class="field"><span class="lab">Hurdle / discount <span class="hint">%</span></span><input type="number" id="discount" min="0" max="60" step="0.5" value="12"></label>
+        <label class="field"><span class="lab">Energy inflation <span class="hint">%/yr</span></span><input type="number" id="inflation" min="-5" max="20" step="0.5" value="3"></label>
+      </div>
+      <div class="inline2">
+        <label class="field"><span class="lab">Appraisal horizon <span class="hint">years</span></span><input type="number" id="horizon" min="3" max="30" step="1" value="15"></label>
+        <label class="field"><span class="lab">Exit in <span class="hint">years</span></span><input type="number" id="exitYear" min="1" max="15" step="1" value="5"></label>
+      </div>
+      <label class="field"><span class="lab">EBITDA multiple at exit <span class="hint">&times;</span></span><input type="number" id="multiple" min="0" max="30" step="0.5" value="8"></label>
+
+      <details class="assume">
+        <summary>Assumptions &mdash; edit before you rely on any of this</summary>
+        <div>
+          <div class="subhead">Tariffs</div>
+          <div class="inline2">
+            <label class="field"><span class="lab">Electricity <span class="hint">p/kWh</span></span><input type="number" id="elecPrice" min="1" step="0.5" value="28"></label>
+            <label class="field"><span class="lab">Gas <span class="hint">p/kWh</span></span><input type="number" id="gasPrice" min="0.5" step="0.25" value="7.5"></label>
+          </div>
+          <div class="subhead">Solar PV</div>
+          <div class="inline2">
+            <label class="field"><span class="lab">System size <span class="hint">kWp</span></span><input type="number" id="solarKwp" min="0" step="10" value="250"></label>
+            <label class="field"><span class="lab">Capex <span class="hint">&pound;/kWp</span></span><input type="number" id="solarCapex" min="0" step="25" value="750"></label>
+          </div>
+          <div class="inline2">
+            <label class="field"><span class="lab">Self-consumed <span class="hint">%</span></span><input type="number" id="selfCons" min="0" max="100" step="5" value="70"></label>
+            <label class="field"><span class="lab">Export price <span class="hint">p/kWh</span></span><input type="number" id="exportPrice" min="0" step="0.5" value="5"></label>
+          </div>
+          <div class="subhead">Heat pumps</div>
+          <div class="inline2">
+            <label class="field"><span class="lab">Seasonal CoP <span class="hint">SCOP</span></span><input type="number" id="scop" min="1" max="6" step="0.1" value="2.8"></label>
+            <label class="field"><span class="lab">Boiler efficiency <span class="hint">%</span></span><input type="number" id="boilerEff" min="40" max="100" step="1" value="82"></label>
+          </div>
+          <label class="field"><span class="lab">Heat pump capex <span class="hint">&pound; per annual kWh heat</span></span><input type="number" id="hpCapex" min="0" step="0.05" value="0.45"></label>
+          <div class="subhead">Measure coefficients</div>
+          <div id="coeffList"></div>
+          <div class="subhead">Load split by end use</div>
+          <div id="endUseList"></div>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div>
+    <section>
+      <div class="tiles" id="tiles"></div>
+      <div class="flags" id="flags"></div>
+    </section>
+
+    <section class="block">
+      <h2>Measure by measure</h2>
+      <p class="note">Savings are year-one and at today's prices. Each line is measured against the load remaining after the lines above it, so the column does not double-count. IRR runs over the appraisal horizon and includes any replacement capex falling inside it.</p>
+      <div class="tablewrap">
+        <table id="measureTable">
+          <thead><tr>
+            <th>Measure</th><th>Capex</th><th>Grant</th><th>Net capex</th>
+            <th>Savings/yr</th><th>kWh saved</th><th>Payback</th><th>IRR</th><th>NPV</th><th>Life</th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Cumulative cash position</h2>
+      <figure class="chart">
+        <figcaption>Portfolio cash flow against the appraisal horizon. The crossing of zero is payback; the dashed rule marks the exit year.</figcaption>
+        <div id="chart"></div>
+      </figure>
+    </section>
+
+    <section class="block">
+      <h2>Effect on exit value</h2>
+      <p class="note">The saving capitalised is the one running in the exit year, escalated and net of maintenance. Where a measure's asset life ends inside the horizon the model rebuys it at full cost, so the saving continues — if you would not in fact replace it, untick it and read the case without it. The gross figure is what a vendor's adviser would quote; the net is what the equity actually gains.</p>
+      <div class="tablewrap">
+        <table id="exitTable"><tbody></tbody></table>
+      </div>
+      <div class="caveat" id="exitCaveat"></div>
+    </section>
+
+    <section class="block">
+      <h2>Energy baseline</h2>
+      <p class="note">Derived top-down from spend and tariff, then apportioned by the sector's end-use split. Adjust the split in the assumptions panel if you have metered data. Where solar is selected, self-consumed generation is netted off the electrical end uses in proportion, so the &ldquo;after measures&rdquo; column is energy bought, not energy used — the building still consumes it, you no longer pay for it.</p>
+      <div class="tablewrap">
+        <table id="baselineTable">
+          <thead><tr><th>End use</th><th>Fuel</th><th>Baseline kWh/yr</th><th>Cost/yr</th><th>After measures</th><th>Reduction</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer class="foot">
+  <p><strong>What this is.</strong> A screening model for a first conversation, not an audit-grade estimate. The capex rates, savings fractions and load splits shipped here are illustrative placeholders chosen to be plausible for UK commercial sites; they are not quotations and they are not drawn from a verified dataset. Replace them with surveyed figures and supplier quotes before any of these numbers reaches an investment committee or a vendor's adviser. Payback and IRR are pre-tax and exclude capital allowances, financing cost, and any disruption to operations during installation.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- reference data: all editable, all illustrative ---------- */
+
+var REGIONS = {
+  "scotland":   { name: "Scotland",            yield: 850,  dd: 1.18 },
+  "ni":         { name: "Northern Ireland",    yield: 880,  dd: 1.10 },
+  "northeng":   { name: "North of England",    yield: 900,  dd: 1.09 },
+  "midlands":   { name: "Midlands",            yield: 950,  dd: 1.00 },
+  "wales_sw":   { name: "Wales & South West",  yield: 1000, dd: 0.95 },
+  "london_se":  { name: "London & South East", yield: 1020, dd: 0.90 }
+};
+
+var SECTORS = {
+  "office":     { name: "Office",
+    elecShare: 72,
+    elec: { lighting: 0.20, cooling: 0.14, motors: 0.06, air: 0.00, refrig: 0.02, itplant: 0.40, other: 0.18 },
+    gas:  { heating: 0.80, hotwater: 0.15, process: 0.05 } },
+  "industrial": { name: "Light industrial",
+    elecShare: 68,
+    elec: { lighting: 0.12, cooling: 0.05, motors: 0.28, air: 0.18, refrig: 0.03, itplant: 0.14, other: 0.20 },
+    gas:  { heating: 0.45, hotwater: 0.05, process: 0.50 } },
+  "warehouse":  { name: "Warehouse & logistics",
+    elecShare: 62,
+    elec: { lighting: 0.35, cooling: 0.04, motors: 0.12, air: 0.06, refrig: 0.05, itplant: 0.13, other: 0.25 },
+    gas:  { heating: 0.85, hotwater: 0.10, process: 0.05 } },
+  "retail":     { name: "Retail",
+    elecShare: 75,
+    elec: { lighting: 0.30, cooling: 0.17, motors: 0.05, air: 0.00, refrig: 0.12, itplant: 0.16, other: 0.20 },
+    gas:  { heating: 0.80, hotwater: 0.15, process: 0.05 } }
+};
+
+var END_USE_LABELS = {
+  lighting: "Lighting", cooling: "Cooling & ventilation", motors: "Motors & drives",
+  air: "Compressed air", refrig: "Refrigeration", itplant: "IT & small power", other: "Other electrical",
+  heating: "Space heating", hotwater: "Hot water", process: "Process heat"
+};
+
+/* Each measure: the end-use pool it attacks, the fraction of that pool it removes,
+   capex as GBP per annual kWh saved, asset life, and optional mid-life spend. */
+var MEASURES = [
+  { key: "led",      name: "LED lighting retrofit",        pools: [["elec","lighting"]],
+    frac: 0.60, capexRate: 0.85, life: 12, maintRate: 0.000 },
+  { key: "controls", name: "Building controls / BMS",      pools: [["elec","cooling"],["gas","heating"]],
+    frac: 0.08, capexRate: 0.50, life: 12, maintRate: 0.025 },
+  { key: "vsd",      name: "Motors & variable speed drives", pools: [["elec","motors"]],
+    frac: 0.15, capexRate: 0.60, life: 15, maintRate: 0.010 },
+  { key: "air",      name: "Compressed air optimisation",  pools: [["elec","air"]],
+    frac: 0.20, capexRate: 0.40, life: 12, maintRate: 0.020 },
+  { key: "refrig",   name: "Refrigeration upgrade",        pools: [["elec","refrig"]],
+    frac: 0.15, capexRate: 0.70, life: 12, maintRate: 0.015 },
+  { key: "voltage",  name: "Voltage optimisation",         pools: [["elec","*"]],
+    frac: 0.03, capexRate: 0.45, life: 15, maintRate: 0.005 },
+  { key: "fabric",   name: "Fabric & insulation",          pools: [["gas","heating"]],
+    frac: 0.12, capexRate: 1.80, life: 30, maintRate: 0.000 },
+  { key: "hp",       name: "Heat pumps",                   special: "hp", life: 18, maintRate: 0.020 },
+  { key: "solar",    name: "Solar PV",                     special: "solar", life: 25, maintRate: 0.010,
+    midlife: { year: 12, share: 0.15 } }
+];
+
+var DEFAULT_ON = { led: true, controls: true, vsd: false, air: false, refrig: false,
+                   voltage: false, fabric: false, hp: false, solar: true };
+
+var STATE = {
+  spend: 480000, region: "midlands", sector: "office", elecShare: 72, area: 4500,
+  discount: 12, inflation: 3, horizon: 15, exitYear: 5, multiple: 8,
+  elecPrice: 28, gasPrice: 7.5,
+  solarKwp: 250, solarCapex: 750, selfCons: 70, exportPrice: 5,
+  scop: 2.8, boilerEff: 82, hpCapex: 0.45,
+  on: Object.assign({}, DEFAULT_ON),
+  coeff: {},
+  endUse: null,
+  grants: [{ name: "", amount: 0 }]
+};
+MEASURES.forEach(function (m) {
+  STATE.coeff[m.key] = { frac: m.frac === undefined ? null : m.frac * 100, capexRate: m.capexRate === undefined ? null : m.capexRate };
+});
+
+function cloneSplit(sectorKey) {
+  var s = SECTORS[sectorKey];
+  return { elec: Object.assign({}, s.elec), gas: Object.assign({}, s.gas) };
+}
+STATE.endUse = cloneSplit(STATE.sector);
+
+/* ---------- finance helpers ---------- */
+
+function npv(rate, cf) {
+  var v = 0;
+  for (var i = 0; i < cf.length; i++) v += cf[i] / Math.pow(1 + rate, i);
+  return v;
+}
+
+/* Bisection. Returns null where no sign change exists in a sane band. */
+function irr(cf) {
+  var hasNeg = false, hasPos = false, i;
+  for (i = 0; i < cf.length; i++) { if (cf[i] < -1e-9) hasNeg = true; if (cf[i] > 1e-9) hasPos = true; }
+  if (!hasNeg || !hasPos) return null;
+  var lo = -0.95, hi = 10, flo = npv(lo, cf), fhi = npv(hi, cf);
+  if (flo * fhi > 0) return null;
+  for (i = 0; i < 200; i++) {
+    var mid = (lo + hi) / 2, fm = npv(mid, cf);
+    if (flo * fm <= 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+  }
+  return (lo + hi) / 2;
+}
+
+function simplePayback(netCapex, firstYearSaving) {
+  if (firstYearSaving <= 0) return null;
+  return netCapex / firstYearSaving;
+}
+
+function discountedPayback(cf, rate) {
+  var cum = 0;
+  for (var y = 0; y < cf.length; y++) {
+    var prev = cum;
+    cum += cf[y] / Math.pow(1 + rate, y);
+    if (prev < 0 && cum >= 0) {
+      var span = cum - prev;
+      return span === 0 ? y : y - 1 + (-prev / span);
+    }
+  }
+  return null;
+}
+
+/* ---------- the model ---------- */
+
+function compute() {
+  var S = STATE;
+  var region = REGIONS[S.region];
+  var infl = S.inflation / 100, disc = S.discount / 100;
+  var H = Math.max(3, Math.round(S.horizon));
+  var ep = S.elecPrice / 100, gp = S.gasPrice / 100;
+
+  var elecSpend = S.spend * (S.elecShare / 100);
+  var gasSpend  = S.spend * (1 - S.elecShare / 100);
+  var elecKwh = ep > 0 ? elecSpend / ep : 0;
+  var gasKwh  = gp > 0 ? gasSpend / gp : 0;
+
+  function normalised(obj) {
+    var t = 0, k;
+    for (k in obj) t += Number(obj[k]) || 0;
+    var out = {};
+    for (k in obj) out[k] = t > 0 ? (Number(obj[k]) || 0) / t : 0;
+    return out;
+  }
+  var eShare = normalised(S.endUse.elec), gShare = normalised(S.endUse.gas);
+
+  var baseline = { elec: {}, gas: {} }, pool = { elec: {}, gas: {} }, k;
+  for (k in eShare) { baseline.elec[k] = elecKwh * eShare[k]; pool.elec[k] = baseline.elec[k]; }
+  for (k in gShare) { baseline.gas[k]  = gasKwh  * gShare[k]; pool.gas[k]  = baseline.gas[k]; }
+
+  function poolTotal(fuel) {
+    var t = 0; for (var kk in pool[fuel]) t += pool[fuel][kk]; return t;
+  }
+
+  var rows = [], grantTotal = 0;
+  S.grants.forEach(function (g) { grantTotal += Number(g.amount) || 0; });
+
+  var selected = MEASURES.filter(function (m) { return S.on[m.key]; });
+
+  selected.forEach(function (m) {
+    var c = S.coeff[m.key] || {};
+    var elecSaved = 0, gasSaved = 0, capex = 0, detail = "";
+
+    if (m.special === "solar") {
+      var kwp = Math.max(0, Number(S.solarKwp) || 0);
+      var gen = kwp * region.yield;
+      var selfFrac = Math.min(1, Math.max(0, S.selfCons / 100));
+      var remaining = poolTotal("elec");
+      var self = Math.min(gen * selfFrac, remaining);
+      var exported = Math.max(0, gen - self);
+      capex = kwp * (Number(S.solarCapex) || 0);
+      elecSaved = self;
+      // export revenue is not a kWh saving; carry it as cash
+      m._exportCash = exported * (S.exportPrice / 100);
+      detail = kwp.toFixed(0) + " kWp · " + Math.round(gen).toLocaleString("en-GB") + " kWh/yr at " + region.yield + " kWh/kWp";
+      // draw self-consumption proportionally off the electrical pools
+      if (remaining > 0) {
+        var f = self / remaining;
+        for (var kk in pool.elec) pool.elec[kk] *= (1 - f);
+      }
+    } else if (m.special === "hp") {
+      var heatKwh = pool.gas.heating || 0;
+      var heatDemand = heatKwh * (S.boilerEff / 100);
+      var elecIn = S.scop > 0 ? heatDemand / S.scop : 0;
+      gasSaved = heatKwh;
+      elecSaved = -elecIn;                       // a cost, not a saving
+      capex = heatDemand * (Number(S.hpCapex) || 0);
+      pool.gas.heating = 0;
+      pool.elec.other = (pool.elec.other || 0) + elecIn;
+      detail = "SCOP " + S.scop.toFixed(1) + " · " + Math.round(heatDemand).toLocaleString("en-GB") + " kWh heat, " +
+               Math.round(elecIn).toLocaleString("en-GB") + " kWh electricity in";
+    } else {
+      var frac = (c.frac === null || c.frac === undefined ? m.frac * 100 : Number(c.frac)) / 100;
+      m.pools.forEach(function (p) {
+        var fuel = p[0], use = p[1];
+        if (use === "*") {
+          for (var kk in pool[fuel]) {
+            var cut = pool[fuel][kk] * frac;
+            pool[fuel][kk] -= cut;
+            if (fuel === "elec") elecSaved += cut; else gasSaved += cut;
+          }
+        } else {
+          var avail = pool[fuel][use] || 0, cut2 = avail * frac;
+          pool[fuel][use] = avail - cut2;
+          if (fuel === "elec") elecSaved += cut2; else gasSaved += cut2;
+        }
+      });
+      var rate = (c.capexRate === null || c.capexRate === undefined) ? m.capexRate : Number(c.capexRate);
+      capex = (elecSaved + gasSaved) * rate;
+      detail = (frac * 100).toFixed(0) + "% of " + m.pools.map(function (p) {
+        return p[1] === "*" ? "all electricity" : END_USE_LABELS[p[1]].toLowerCase();
+      }).join(" and ");
+    }
+
+    var saving = elecSaved * ep + gasSaved * gp + (m._exportCash || 0);
+    m._exportCash = 0;
+    var maint = capex * (m.maintRate || 0);
+    var life = m.life;
+
+    rows.push({
+      key: m.key, name: m.name, detail: detail, capex: capex,
+      elecSaved: elecSaved, gasSaved: gasSaved, kwhSaved: elecSaved + gasSaved,
+      saving: saving, maint: maint, life: life, midlife: m.midlife || null
+    });
+  });
+
+  // apportion grants across measures by share of gross capex
+  var grossTotal = rows.reduce(function (a, r) { return a + r.capex; }, 0);
+  var grantApplied = Math.min(grantTotal, grossTotal);
+  rows.forEach(function (r) {
+    r.grant = grossTotal > 0 ? grantApplied * (r.capex / grossTotal) : 0;
+    r.netCapex = r.capex - r.grant;
+  });
+
+  // cash flows
+  function flowsFor(r) {
+    var cf = [-r.netCapex], y;
+    for (y = 1; y <= H; y++) {
+      var alive = y <= r.life;
+      var replaced = false;
+      if (!alive) {
+        // replace once at end of life if that still leaves useful years
+        var k2 = Math.floor((y - 1) / r.life);
+        alive = true; replaced = (y - 1) % r.life === 0;
+      }
+      var degrade = r.key === "solar" ? Math.pow(0.995, y - 1) : 1;
+      var esc = Math.pow(1 + infl, y - 1);
+      var v = alive ? (r.saving * esc * degrade - r.maint) : 0;
+      if (replaced) v -= r.capex;                           // replacement at full cost, no grant
+      if (r.midlife && y === r.midlife.year) v -= r.capex * r.midlife.share;
+      cf.push(v);
+    }
+    return cf;
+  }
+
+  rows.forEach(function (r) {
+    r.cf = flowsFor(r);
+    r.irr = irr(r.cf);
+    r.npv = npv(disc, r.cf);
+    r.payback = simplePayback(r.netCapex, r.saving - r.maint);
+    r.dpayback = discountedPayback(r.cf, disc);
+    // saving still running in the exit year, escalated
+    var ey = Math.min(Math.round(S.exitYear), H);
+    var aliveAtExit = ey <= r.life || r.life >= 1;
+    r.exitSaving = (ey <= H && ey >= 1)
+      ? (r.cf[ey] !== undefined ? Math.max(0, r.saving * Math.pow(1 + infl, ey - 1) * (r.key === "solar" ? Math.pow(0.995, ey - 1) : 1) - r.maint) : 0)
+      : 0;
+    if (r.saving - r.maint <= 0) r.exitSaving = r.saving * Math.pow(1 + infl, ey - 1) - r.maint;
+  });
+
+  // portfolio
+  var port = { capex: 0, grant: 0, netCapex: 0, saving: 0, maint: 0, kwhSaved: 0, exitSaving: 0 };
+  var cfP = new Array(H + 1).fill(0);
+  rows.forEach(function (r) {
+    port.capex += r.capex; port.grant += r.grant; port.netCapex += r.netCapex;
+    port.saving += r.saving; port.maint += r.maint; port.kwhSaved += r.kwhSaved;
+    port.exitSaving += r.exitSaving;
+    for (var i = 0; i < r.cf.length; i++) cfP[i] += r.cf[i];
+  });
+  port.cf = cfP;
+  port.irr = irr(cfP);
+  port.npv = npv(disc, cfP);
+  port.payback = simplePayback(port.netCapex, port.saving - port.maint);
+  port.dpayback = discountedPayback(cfP, disc);
+
+  var ey = Math.min(Math.max(1, Math.round(S.exitYear)), H);
+  port.grossUplift = port.exitSaving * S.multiple;
+  port.netUplift = port.grossUplift - port.netCapex;
+  port.moic = port.netCapex > 0 ? port.grossUplift / port.netCapex : null;
+
+  // baseline comparison
+  var baseRows = [];
+  ["elec", "gas"].forEach(function (fuel) {
+    for (var kk in baseline[fuel]) {
+      if (baseline[fuel][kk] <= 0 && (pool[fuel][kk] || 0) <= 0) continue;
+      baseRows.push({
+        use: END_USE_LABELS[kk] || kk, fuel: fuel === "elec" ? "Electricity" : "Gas",
+        before: baseline[fuel][kk], after: pool[fuel][kk] || 0,
+        cost: baseline[fuel][kk] * (fuel === "elec" ? ep : gp)
+      });
+    }
+  });
+
+  return { rows: rows, port: port, baseline: baseRows, H: H, ey: ey, disc: disc,
+           elecKwh: elecKwh, gasKwh: gasKwh, grantTotal: grantTotal, grantApplied: grantApplied, region: region };
+}
+
+/* ---------- formatting ---------- */
+
+function money(v, dp) {
+  if (v === null || v === undefined || !isFinite(v)) return "—";
+  var neg = v < 0, a = Math.abs(v);
+  var s;
+  if (dp === undefined) dp = 0;
+  s = "£" + a.toLocaleString("en-GB", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  return neg ? "(" + s + ")" : s;
+}
+function moneyK(v) {
+  if (v === null || !isFinite(v)) return "—";
+  var neg = v < 0, a = Math.abs(v), s;
+  if (a >= 1000000) s = "£" + (a / 1000000).toFixed(2) + "m";
+  else if (a >= 1000) s = "£" + Math.round(a / 1000).toLocaleString("en-GB") + "k";
+  else s = "£" + Math.round(a);
+  return neg ? "(" + s + ")" : s;
+}
+function pct(v, dp) {
+  if (v === null || v === undefined || !isFinite(v)) return "—";
+  return (v * 100).toFixed(dp === undefined ? 1 : dp) + "%";
+}
+function yrs(v) {
+  if (v === null || v === undefined || !isFinite(v) || v < 0) return "—";
+  return v.toFixed(1) + " yr";
+}
+function kwh(v) {
+  if (!isFinite(v)) return "—";
+  var neg = v < 0, a = Math.abs(v), s;
+  if (a >= 1000000) s = (a / 1000000).toFixed(2) + " GWh";
+  else if (a >= 1000) s = Math.round(a / 1000).toLocaleString("en-GB") + " MWh";
+  else s = Math.round(a) + " kWh";
+  return neg ? "−" + s : s;
+}
+
+/* ---------- chart ---------- */
+
+function drawChart(res) {
+  var cf = res.port.cf, H = res.H, disc = res.disc;
+  var cum = [], cumD = [], a = 0, b = 0, i;
+  for (i = 0; i <= H; i++) {
+    a += cf[i]; b += cf[i] / Math.pow(1 + disc, i);
+    cum.push(a); cumD.push(b);
+  }
+  var W = 760, Ht = 300, mL = 64, mR = 88, mT = 14, mB = 30;
+  var pw = W - mL - mR, ph = Ht - mT - mB;
+  var lo = Math.min(0, Math.min.apply(null, cum), Math.min.apply(null, cumD));
+  var hi = Math.max(0, Math.max.apply(null, cum), Math.max.apply(null, cumD));
+  if (hi === lo) hi = lo + 1;
+  var pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  function X(y) { return mL + (y / H) * pw; }
+  function Y(v) { return mT + ph - ((v - lo) / (hi - lo)) * ph; }
+
+  function path(arr) {
+    return arr.map(function (v, idx) { return (idx ? "L" : "M") + X(idx).toFixed(1) + " " + Y(v).toFixed(1); }).join(" ");
+  }
+
+  // y ticks
+  var ticks = [], step = Math.pow(10, Math.floor(Math.log10(Math.max(1, hi - lo)))) / 2;
+  while ((hi - lo) / step > 7) step *= 2;
+  var t0 = Math.ceil(lo / step) * step;
+  for (var t = t0; t <= hi; t += step) ticks.push(t);
+
+  var s = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" role="img" aria-label="Cumulative cash position over the appraisal horizon">';
+  ticks.forEach(function (t2) {
+    s += '<line x1="' + mL + '" x2="' + (W - mR) + '" y1="' + Y(t2).toFixed(1) + '" y2="' + Y(t2).toFixed(1) +
+         '" stroke="var(--grid)" stroke-width="1"/>';
+    s += '<text x="' + (mL - 8) + '" y="' + (Y(t2) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--ink-faint)">' + moneyK(t2) + '</text>';
+  });
+  s += '<line x1="' + mL + '" x2="' + (W - mR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="var(--baseline)" stroke-width="1.5"/>';
+  // exit marker
+  if (res.ey >= 0 && res.ey <= H) {
+    s += '<line x1="' + X(res.ey).toFixed(1) + '" x2="' + X(res.ey).toFixed(1) + '" y1="' + mT + '" y2="' + (mT + ph) +
+         '" stroke="var(--rule-strong)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<text x="' + (X(res.ey) + 4).toFixed(1) + '" y="' + (mT + 10) + '" font-size="9.5" fill="var(--ink-faint)">exit yr ' + res.ey + '</text>';
+  }
+  // x ticks
+  for (i = 0; i <= H; i++) {
+    if (H > 16 && i % 2) continue;
+    s += '<text x="' + X(i).toFixed(1) + '" y="' + (Ht - 10) + '" text-anchor="middle" font-size="10" fill="var(--ink-faint)">' + i + '</text>';
+  }
+  s += '<path d="' + path(cum) + '" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>';
+  s += '<path d="' + path(cumD) + '" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"/>';
+  s += '<circle cx="' + X(H).toFixed(1) + '" cy="' + Y(cum[H]).toFixed(1) + '" r="3.5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"/>';
+  s += '<circle cx="' + X(H).toFixed(1) + '" cy="' + Y(cumD[H]).toFixed(1) + '" r="3.5" fill="var(--series-2)" stroke="var(--surface)" stroke-width="2"/>';
+  // direct labels, nudged apart
+  var y1 = Y(cum[H]), y2 = Y(cumD[H]);
+  if (Math.abs(y1 - y2) < 22) { if (y1 <= y2) { y1 -= 8; y2 += 12; } else { y1 += 12; y2 -= 8; } }
+  s += '<text x="' + (W - mR + 6) + '" y="' + (y1 + 3).toFixed(1) + '" font-size="10" fill="var(--ink-soft)">Nominal</text>';
+  s += '<text x="' + (W - mR + 6) + '" y="' + (y2 + 3).toFixed(1) + '" font-size="10" fill="var(--ink-soft)">Discounted</text>';
+  s += '<text x="' + mL + '" y="' + (Ht - 10) + '" text-anchor="middle" font-size="10" fill="var(--ink-faint)">0</text>';
+  s += '</svg>';
+  document.getElementById("chart").innerHTML = s;
+}
+
+/* ---------- render ---------- */
+
+function render() {
+  var res = compute(), S = STATE, p = res.port;
+
+  var hurdleMet = p.irr !== null && p.irr >= S.discount / 100;
+  var tiles = [
+    { k: "Net capex", v: moneyK(p.netCapex), s: p.grant > 0 ? moneyK(p.capex) + " gross" : "no grant applied" },
+    { k: "Annual saving (yr 1)", v: moneyK(p.saving - p.maint), v2: (p.saving - p.maint) < 0,
+      s: (p.saving ? ((p.saving - p.maint) / S.spend * 100).toFixed(1) + "% of spend" : "—") },
+    { k: "Simple payback", v: p.payback === null ? "—" : p.payback.toFixed(1) + " yr",
+      s: p.dpayback === null ? "no discounted payback" : "disc. " + p.dpayback.toFixed(1) + " yr" },
+    { k: "IRR", v: p.irr === null ? "—" : pct(p.irr, 1), s: (hurdleMet ? "clears" : "below") + " " + S.discount + "% hurdle" },
+    { k: "NPV at " + S.discount + "%", v: moneyK(p.npv), v2: p.npv < 0, s: res.H + "-year horizon" },
+    { k: "Exit value, net", v: moneyK(p.netUplift), v2: p.netUplift < 0, s: S.multiple + "× on yr " + res.ey + " saving" }
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(function (t) {
+    return '<div class="tile"><div class="k">' + t.k + '</div><div class="v' + (t.v2 ? " neg" : "") + '">' + t.v + '</div><div class="s">' + t.s + '</div></div>';
+  }).join("");
+
+  /* flags */
+  var flags = [];
+  if (!res.rows.length) flags.push(["warn", "!", "No measures selected. Tick at least one to see a case."]);
+  if (p.payback !== null && p.payback < 1 && res.rows.length)
+    flags.push(["bad", "!", "Portfolio payback under one year. That is almost never real — check the capex rates in the assumptions panel against a quote."]);
+  if (p.irr !== null && p.irr > 0.5)
+    flags.push(["bad", "!", "IRR above 50%. Plausible only if the capex rates are far too low or the savings fractions too generous."]);
+  res.rows.forEach(function (r) {
+    if (r.saving - r.maint < 0)
+      flags.push(["bad", "−", r.name + " loses money at these tariffs: " + moneyK(r.saving - r.maint) + "/yr. " +
+        (r.key === "hp" ? "At " + S.elecPrice + "p electricity against " + S.gasPrice + "p gas, the spark gap needs a SCOP above " +
+          (S.elecPrice / S.gasPrice * (S.boilerEff / 100)).toFixed(1) + " just to break even on fuel cost." : "")]);
+    if (r.life < res.H)
+      flags.push(["warn", "~", r.name + " has a " + r.life + "-year life inside a " + res.H + "-year horizon, so the model buys it again at full cost in year " + (r.life + 1) + "."]);
+  });
+  if (res.grantTotal > res.grantApplied + 1)
+    flags.push(["warn", "~", "Grant entered (" + moneyK(res.grantTotal) + ") exceeds gross capex; only " + moneyK(res.grantApplied) + " applied."]);
+  if (S.exitYear > res.H) flags.push(["warn", "~", "Exit year sits beyond the appraisal horizon."]);
+  document.getElementById("flags").innerHTML = flags.map(function (f) {
+    return '<div class="flag ' + f[0] + '"><span class="ficon">' + f[1] + '</span><span>' + f[2] + '</span></div>';
+  }).join("");
+
+  /* measure table */
+  var tb = res.rows.map(function (r) {
+    var meets = r.irr !== null && r.irr >= S.discount / 100;
+    return '<tr>' +
+      '<td><div>' + r.name + ' ' + (r.irr === null ? '' : '<span class="pill ' + (meets ? "pass" : "fail") + '">' + (meets ? "clears" : "below") + '</span>') + '</div>' +
+        '<div style="font-size:0.72rem;color:var(--ink-faint)">' + r.detail + '</div></td>' +
+      '<td>' + moneyK(r.capex) + '</td>' +
+      '<td>' + (r.grant > 0.5 ? moneyK(r.grant) : "—") + '</td>' +
+      '<td>' + moneyK(r.netCapex) + '</td>' +
+      '<td' + (r.saving - r.maint < 0 ? ' style="color:var(--critical)"' : '') + '>' + moneyK(r.saving - r.maint) + '</td>' +
+      '<td>' + kwh(r.kwhSaved) + '</td>' +
+      '<td>' + (r.payback === null ? "—" : r.payback.toFixed(1)) + '</td>' +
+      '<td>' + pct(r.irr, 1) + '</td>' +
+      '<td>' + moneyK(r.npv) + '</td>' +
+      '<td>' + r.life + ' yr</td></tr>';
+  }).join("");
+  document.querySelector("#measureTable tbody").innerHTML = tb ||
+    '<tr class="dim"><td colspan="10">No measures selected.</td></tr>';
+  document.querySelector("#measureTable tfoot").innerHTML = res.rows.length ? '<tr>' +
+    '<td>Portfolio</td><td>' + moneyK(p.capex) + '</td><td>' + (p.grant > 0.5 ? moneyK(p.grant) : "—") + '</td>' +
+    '<td>' + moneyK(p.netCapex) + '</td><td>' + moneyK(p.saving - p.maint) + '</td><td>' + kwh(p.kwhSaved) + '</td>' +
+    '<td>' + (p.payback === null ? "—" : p.payback.toFixed(1)) + '</td><td>' + pct(p.irr, 1) + '</td>' +
+    '<td>' + moneyK(p.npv) + '</td><td>—</td></tr>' : "";
+
+  drawChart(res);
+
+  /* exit value */
+  var exitRows = [
+    ["Annual saving running in year " + res.ey, moneyK(p.exitSaving), "escalated at " + S.inflation + "%/yr, net of maintenance"],
+    ["EBITDA multiple", S.multiple.toFixed(1) + "×", "as entered"],
+    ["Gross uplift to enterprise value", moneyK(p.grossUplift), "saving × multiple"],
+    ["Less net capex deployed", moneyK(-p.netCapex), "cash out at year 0"],
+    ["Net uplift to equity", moneyK(p.netUplift), p.netUplift >= 0 ? "value created above the cash spent" : "the multiple does not recover the capex"],
+    ["Gross uplift per £1 of net capex", p.moic === null ? "—" : p.moic.toFixed(2) + "×", "value multiple on the spend"]
+  ];
+  document.querySelector("#exitTable tbody").innerHTML = exitRows.map(function (r, i) {
+    var strong = i === 4;
+    return '<tr' + (strong ? ' style="font-weight:600"' : '') + '><td>' + r[0] +
+      '<div style="font-size:0.72rem;color:var(--ink-faint);font-weight:400">' + r[2] + '</div></td>' +
+      '<td style="font-family:var(--mono);font-variant-numeric:tabular-nums' +
+      (strong && p.netUplift < 0 ? ';color:var(--critical)' : '') + '">' + r[1] + '</td></tr>';
+  }).join("");
+  document.getElementById("exitCaveat").innerHTML =
+    '<strong>What a buyer will test.</strong> A multiple only capitalises savings a buyer believes are permanent and verifiable. ' +
+    'Expect diligence to ask for metered evidence over at least a full year, to strip out anything already in the budget, ' +
+    'and to treat measures with an asset life shorter than the hold period as a cost rather than an uplift. ' +
+    'At ' + S.multiple.toFixed(1) + '×, every £1,000 of durable annual saving is worth ' + money(S.multiple * 1000) + ' of enterprise value — ' +
+    'which is exactly why the savings number has to survive scrutiny.';
+
+  /* baseline */
+  document.querySelector("#baselineTable tbody").innerHTML = res.baseline.map(function (b) {
+    var red = b.before > 0 ? (b.before - b.after) / b.before : 0;
+    return '<tr><td>' + b.use + '</td><td>' + b.fuel + '</td><td>' + kwh(b.before) + '</td><td>' + moneyK(b.cost) + '</td>' +
+      '<td>' + kwh(b.after) + '</td><td' + (red < -0.001 ? ' style="color:var(--critical)"' : '') + '>' +
+      (Math.abs(red) < 0.001 ? "—" : (red > 0 ? "−" : "+") + Math.abs(red * 100).toFixed(0) + "%") + '</td></tr>';
+  }).join("");
+
+  window._res = res;
+}
+
+/* ---------- wiring ---------- */
+
+function buildSelects() {
+  var r = document.getElementById("region");
+  r.innerHTML = Object.keys(REGIONS).map(function (k) {
+    return '<option value="' + k + '"' + (k === STATE.region ? " selected" : "") + '>' + REGIONS[k].name +
+      " · " + REGIONS[k].yield + " kWh/kWp</option>";
+  }).join("");
+  var s = document.getElementById("sector");
+  s.innerHTML = Object.keys(SECTORS).map(function (k) {
+    return '<option value="' + k + '"' + (k === STATE.sector ? " selected" : "") + '>' + SECTORS[k].name + '</option>';
+  }).join("");
+}
+
+function buildMeasures() {
+  document.getElementById("measureList").innerHTML = MEASURES.map(function (m) {
+    var sub = m.special === "solar" ? "sized in assumptions · " + m.life + " yr life"
+            : m.special === "hp" ? "replaces gas heating · " + m.life + " yr life"
+            : (m.frac * 100).toFixed(0) + "% of " + m.pools.map(function (p) {
+                return p[1] === "*" ? "all electricity" : END_USE_LABELS[p[1]].toLowerCase(); }).join(" + ") + " · " + m.life + " yr";
+    return '<div class="measure"><input type="checkbox" id="m_' + m.key + '" data-mk="' + m.key + '"' +
+      (STATE.on[m.key] ? " checked" : "") + '><label for="m_' + m.key + '"><div class="mname">' + m.name +
+      '</div><div class="mmeta">' + sub + '</div></label></div>';
+  }).join("");
+  document.querySelectorAll('[data-mk]').forEach(function (el) {
+    el.addEventListener("change", function () { STATE.on[el.dataset.mk] = el.checked; render(); });
+  });
+}
+
+function buildCoeffs() {
+  document.getElementById("coeffList").innerHTML = MEASURES.filter(function (m) { return !m.special; }).map(function (m) {
+    return '<div class="inline2"><label class="field"><span class="lab">' + m.name.split(" ")[0] +
+      ' saving <span class="hint">%</span></span><input type="number" data-coeff="' + m.key + '" data-f="frac" min="0" max="100" step="1" value="' +
+      (m.frac * 100) + '"></label><label class="field"><span class="lab">Capex <span class="hint">&pound;/kWh·yr</span></span>' +
+      '<input type="number" data-coeff="' + m.key + '" data-f="capexRate" min="0" step="0.05" value="' + m.capexRate + '"></label></div>';
+  }).join("");
+  document.querySelectorAll('[data-coeff]').forEach(function (el) {
+    el.addEventListener("input", function () {
+      STATE.coeff[el.dataset.coeff][el.dataset.f] = Number(el.value);
+      render();
+    });
+  });
+}
+
+function buildEndUse() {
+  var html = "";
+  ["elec", "gas"].forEach(function (fuel) {
+    html += '<div class="mmeta" style="font-family:var(--mono);font-size:0.68rem;color:var(--ink-faint);margin:6px 0 4px">' +
+      (fuel === "elec" ? "Electricity" : "Gas") + ' — shares are normalised to 100%</div>';
+    for (var k in STATE.endUse[fuel]) {
+      html += '<label class="field" style="margin-bottom:7px"><span class="lab">' + END_USE_LABELS[k] +
+        ' <span class="hint">%</span></span><input type="number" data-eu="' + fuel + '" data-k="' + k +
+        '" min="0" max="100" step="1" value="' + Math.round(STATE.endUse[fuel][k] * 100) + '"></label>';
+    }
+  });
+  document.getElementById("endUseList").innerHTML = html;
+  document.querySelectorAll('[data-eu]').forEach(function (el) {
+    el.addEventListener("input", function () {
+      STATE.endUse[el.dataset.eu][el.dataset.k] = Number(el.value) / 100;
+      render();
+    });
+  });
+}
+
+function buildGrants() {
+  document.getElementById("grantList").innerHTML = STATE.grants.map(function (g, i) {
+    return '<div class="grantrow"><label class="field" style="margin:0"><span class="lab">Programme</span>' +
+      '<input type="text" data-g="' + i + '" data-gf="name" placeholder="e.g. IETF award" value="' + (g.name || "") + '"></label>' +
+      '<label class="field" style="margin:0"><span class="lab">&pound;</span>' +
+      '<input type="number" data-g="' + i + '" data-gf="amount" min="0" step="1000" value="' + (g.amount || 0) + '"></label></div>';
+  }).join("");
+  document.querySelectorAll('[data-g]').forEach(function (el) {
+    el.addEventListener("input", function () {
+      var f = el.dataset.gf;
+      STATE.grants[Number(el.dataset.g)][f] = f === "amount" ? Number(el.value) : el.value;
+      if (f === "amount") render();
+    });
+  });
+}
+
+var NUM_FIELDS = ["spend","elecShare","area","discount","inflation","horizon","exitYear","multiple",
+                  "elecPrice","gasPrice","solarKwp","solarCapex","selfCons","exportPrice","scop","boilerEff","hpCapex"];
+
+function wire() {
+  NUM_FIELDS.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.value = STATE[id];
+    el.addEventListener("input", function () { STATE[id] = Number(el.value); render(); });
+  });
+  document.getElementById("region").addEventListener("change", function (e) { STATE.region = e.target.value; render(); });
+  document.getElementById("sector").addEventListener("change", function (e) {
+    STATE.sector = e.target.value;
+    STATE.endUse = cloneSplit(STATE.sector);
+    STATE.elecShare = SECTORS[STATE.sector].elecShare;
+    document.getElementById("elecShare").value = STATE.elecShare;
+    buildEndUse(); render();
+  });
+  document.getElementById("addGrant").addEventListener("click", function () {
+    STATE.grants.push({ name: "", amount: 0 }); buildGrants();
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () { location.reload(); });
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var r = window._res, p = r.port, S = STATE;
+    var lines = [
+      "ENERGY RETROFIT SCREENING — " + SECTORS[S.sector].name + ", " + REGIONS[S.region].name,
+      "Annual energy spend: " + money(S.spend) + "  (" + S.elecShare + "% electricity)",
+      "",
+      "Net capex            " + money(p.netCapex),
+      "Annual saving (yr 1) " + money(p.saving - p.maint),
+      "Simple payback       " + (p.payback === null ? "n/a" : p.payback.toFixed(1) + " yr"),
+      "IRR                  " + pct(p.irr, 1) + "  (hurdle " + S.discount + "%)",
+      "NPV @ " + S.discount + "%            " + money(p.npv),
+      "Exit uplift, gross   " + money(p.grossUplift) + "  (" + S.multiple + "x on yr " + r.ey + " saving)",
+      "Exit uplift, net     " + money(p.netUplift),
+      "",
+      "Measures:"
+    ];
+    r.rows.forEach(function (x) {
+      lines.push("  " + x.name + " — capex " + money(x.netCapex) + ", saving " + money(x.saving - x.maint) +
+        "/yr, payback " + (x.payback === null ? "n/a" : x.payback.toFixed(1) + " yr") + ", IRR " + pct(x.irr, 1));
+    });
+    lines.push("", "Illustrative placeholder coefficients — not quotations. Pre-tax.");
+    var txt = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        var b = document.getElementById("copyBtn"); var o = b.textContent;
+        b.textContent = "Copied"; setTimeout(function () { b.textContent = o; }, 1600);
+      });
+    }
+  });
+}
+
+buildSelects(); buildMeasures(); buildCoeffs(); buildEndUse(); buildGrants(); wire(); render();
+</script>
+</body>
+</html>
