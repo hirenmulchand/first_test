@@ -1,0 +1,110 @@
+{
+  "_README": "Values sourced from open datasets, to replace the placeholder coefficients in index.html. Each block names its source, licence, publication date and the caveat that limits its use. Nothing here is a quotation for a specific site.",
+  "_retrieved": "2026-12-20",
+
+  "tariffs": {
+    "source": "DESNZ Quarterly Energy Prices, Table 3.4.1 (excl CCL) and 3.4.2 (incl CCL), 'Prices of fuels purchased by non-domestic consumers in the United Kingdom'",
+    "url": "https://www.gov.uk/government/statistical-data-sets/gas-and-electricity-prices-in-the-non-domestic-sector",
+    "licence": "Open Government Licence v3.0",
+    "published": "2026-12-17",
+    "period": "2026 Q3 (provisional)",
+    "units": "pence per kWh, current cash terms",
+    "electricity": { "average_excl_ccl": 23.65, "average_incl_ccl": 24.18, "medium_band_excl_ccl": 24.31, "medium_band_incl_ccl": 24.91, "small_medium_band_incl_ccl": 29.18 },
+    "gas": { "average_excl_ccl": 5.76, "average_incl_ccl": 6.07, "medium_band_excl_ccl": 4.15, "medium_band_incl_ccl": 4.44 },
+    "caveat": "Band depends on site consumption. A trading company pays CCL unless it holds a Climate Change Agreement, so the incl-CCL figures are the ones that appear on the bill. Current placeholders in index.html (28p / 7.5p) are above every published band.",
+    "replaces": { "elecPrice": 28, "gasPrice": 7.5 }
+  },
+
+  "solar_yield": {
+    "source": "PVGIS 5.3, EU Commission Joint Research Centre, PVcalc API",
+    "url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc",
+    "licence": "Free use with attribution to the European Commission",
+    "query": "peakpower=1 kWp, loss=14%, optimalangles=1, crystalline silicon",
+    "units": "kWh per kWp per year",
+    "regions": {
+      "scotland":  { "lat": 56.00, "lon": -3.80, "yield": 878,  "optimal_tilt_deg": 41 },
+      "ni":        { "lat": 54.60, "lon": -5.93, "yield": 922,  "optimal_tilt_deg": 41 },
+      "northeng":  { "lat": 53.80, "lon": -1.55, "yield": 956,  "optimal_tilt_deg": 41 },
+      "midlands":  { "lat": 52.48, "lon": -1.90, "yield": 971,  "optimal_tilt_deg": 40 },
+      "wales_sw":  { "lat": 51.48, "lon": -3.18, "yield": 1044, "optimal_tilt_deg": 39 },
+      "london_se": { "lat": 51.51, "lon": -0.13, "yield": 1023, "optimal_tilt_deg": 40 }
+    },
+    "caveat": "Optimal tilt, around 40 degrees. Commercial flat roofs are normally ballasted at 10-15 degrees in east-west pairs, which lowers yield per kWp but raises kWp per square metre. Derate by roughly 10-15% for a flat-roof layout, or re-query with the actual tilt and azimuth.",
+    "replaces": { "scotland": 850, "ni": 880, "northeng": 900, "midlands": 950, "wales_sw": 1000, "london_se": 1020 }
+  },
+
+  "solar_capex": {
+    "source": "DESNZ Solar PV cost data (Total Installed Capacity basis), derived from the MCS Installation Database",
+    "url": "https://www.gov.uk/government/statistics/solar-pv-cost-data",
+    "licence": "Open Government Licence v3.0",
+    "published": "2026-05-28",
+    "period": "financial year 2025/26",
+    "status": "Official statistics in development",
+    "units": "GBP per kW installed",
+    "by_band": { "0-4kW": { "median": 1595, "mean": 1808 }, "4-10kW": { "median": 1546, "mean": 1622 }, "10-50kW": { "median": 1204, "mean": 1267 } },
+    "caveat": "LIMITING GAP. MCS covers small-scale only and stops at 50 kW, so this dataset cannot support the 250 kWp default in index.html. The band trend shows clear economies of scale, but extrapolating it to 250 kWp is not evidence. Great Britain only; Northern Ireland installations are excluded. Commercial-scale capex still needs supplier quotes.",
+    "replaces": null
+  },
+
+  "heat_pump_performance": {
+    "source": "Electrification of Heat Demonstration Project, Energy Systems Catapult, interim heat pump performance analysis",
+    "url": "https://es.catapult.org.uk/report/electrification-of-heat-summary-reports-and-datasets/",
+    "open_data": "UK Data Service study SN 9050 (cleansed data, open access); SN 9049 raw data requires registration",
+    "monitoring_period": "2020-11 to 2022-08",
+    "median_ashp_spf": 2.80,
+    "caveat": "Domestic retrofit properties, not commercial buildings. Measured SPF in service, which is the right basis for a cash model, rather than a lab SCOP. It happens to match the 2.8 placeholder already in index.html, so this confirms the figure rather than changing it.",
+    "replaces": { "scop": 2.8 }
+  },
+
+  "end_use_shares": {
+    "source": "NREL ComStock, End-Use Load Profiles for the U.S. Building Stock, 2025 comstock_amy2018_release_1, national full annual aggregates",
+    "url": "https://data.openei.org/s3_viewer?bucket=oedi-data-lake&prefix=nrel-pds-building-stock%2Fend-use-load-profiles-for-us-building-stock%2F",
+    "licence": "Public domain / open data (US DOE)",
+    "method": "Weighted sum of annual end-use kWh across the sampled stock, by ComStock building type; 'purchased', 'net' and 'total' roll-up columns excluded to avoid double counting. Shares are of fuel subtotal.",
+    "office": { "building_types": ["SmallOffice","MediumOffice","LargeOffice"], "electricity_share_of_site_kwh": 0.83,
+      "electricity": { "interior_equipment": 0.288, "cooling": 0.217, "fans": 0.185, "interior_lighting": 0.140, "heating": 0.089, "exterior_lighting": 0.046, "pumps": 0.018, "water_systems": 0.013 },
+      "gas": { "heating": 0.947, "water_systems": 0.053 } },
+    "warehouse": { "building_types": ["Warehouse"], "electricity_share_of_site_kwh": 0.79,
+      "electricity": { "interior_equipment": 0.393, "interior_lighting": 0.193, "exterior_lighting": 0.143, "cooling": 0.120, "fans": 0.082, "heating": 0.069 },
+      "gas": { "heating": 0.999 } },
+    "retail": { "building_types": ["RetailStandalone","RetailStripmall"], "electricity_share_of_site_kwh": 0.70,
+      "electricity": { "cooling": 0.258, "fans": 0.209, "interior_lighting": 0.180, "interior_equipment": 0.131, "heating": 0.087, "water_systems": 0.069, "exterior_lighting": 0.066 },
+      "gas": { "heating": 0.611, "water_systems": 0.231, "interior_equipment": 0.158 } },
+    "caveat": "US building stock and US climate. Cooling runs hotter and heating cooler than a UK equivalent, so the heating/cooling split does NOT transfer. Lighting, equipment and fan shares transfer more safely. ComStock has no industrial building type, so the 'Light industrial' sector in index.html is unsupported by this source. The UK equivalent is BEES (see SOURCES.md).",
+    "notable": "Office interior lighting is 14.0% of electricity against the 20% placeholder in index.html."
+  },
+
+  "measure_savings": {
+    "source": "NREL ComStock, same release; upgrade aggregates compared against upgrade0 baseline across the same building types",
+    "units": "fractional change in annual consumption, negative is a saving",
+    "led_lighting": {
+      "upgrade_id": 39,
+      "interior_lighting_electricity": { "office": -0.330, "warehouse": -0.331, "retail": -0.373 },
+      "whole_building_electricity": { "office": -0.050, "warehouse": -0.067, "retail": -0.073 },
+      "gas_heating_penalty": { "office": 0.042, "warehouse": 0.037, "retail": 0.059 },
+      "finding": "TWO CORRECTIONS TO index.html. (1) LED saves about a third of interior lighting, not the 60% placeholder, because the modelled baseline stock is already partly efficient. A site still running T8 fluorescent throughout will beat this; a partly converted site will not. (2) LED RAISES gas use by 4-6%, because the waste heat from the old fittings was doing part of the heating. The current model ignores this interaction entirely and so overstates net savings."
+    },
+    "roof_insulation": {
+      "upgrade_id": 43,
+      "gas_heating": { "office": -0.089, "warehouse": -0.172, "retail": -0.089 },
+      "whole_building_electricity": { "office": -0.019, "warehouse": -0.027, "retail": -0.022 },
+      "finding": "Brackets the 12% placeholder for fabric measures. Warehouse gains most, which is what the roof-area-to-volume ratio predicts."
+    },
+    "heat_pump_rtu": {
+      "upgrade_id": 1,
+      "description": "Variable speed heat pump rooftop unit with electric backup",
+      "gas_total": { "office": -0.291, "warehouse": -0.552, "retail": -0.377 },
+      "whole_building_electricity": { "office": -0.050, "warehouse": -0.015, "retail": -0.072 },
+      "caveat": "Packaged RTU replacement, not the hydronic boiler swap the index.html heat pump measure models. Electricity falls rather than rises because the HP RTU also displaces electric resistance heating present in the US baseline. Do not read this across to the UK gas-boiler case."
+    }
+  },
+
+  "unsourced_gaps": [
+    "Capex per annual kWh saved for every retrofit measure except solar. No open dataset found. This is the single largest remaining guess in the model and it drives payback and IRR directly.",
+    "Commercial-scale solar capex above 50 kWp.",
+    "Incremental maintenance (opex) rates per measure.",
+    "Asset lives per measure.",
+    "UK end-use splits by sector: BEES exists but is published as PDF reports, not machine-readable tables.",
+    "Energy price escalation: currently a flat 3% input. DESNZ publishes official projections that should replace it."
+  ]
+}
