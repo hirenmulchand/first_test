@@ -36,11 +36,22 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
 
 ## Conventions that matter
 
-- **Every coefficient is a placeholder, not a quotation.** The capex rates,
-  savings fractions, tariffs and load splits are illustrative figures chosen to be
-  plausible for UK commercial sites, not values from a verified dataset. Do not
-  present them as sourced, and do not add a figure to this file that implies a
-  source it does not have.
+- **Know which coefficients are sourced and which are not.** `data/SOURCES.md` and
+  `data/sourced-assumptions.json` record provenance, licence and caveats; keep them
+  in step with any change here.
+  - *Sourced*: tariffs (`TARIFF`, DESNZ QEP 3.4.2, by consumption band), solar
+    yields (`REGIONS`, PVGIS 5.3, per-region lat/lon), heat pump SCOP (measured
+    median SPF, Electrification of Heat).
+  - *Placeholders*: every `capexRate`, every `frac` in `MEASURES`, the `SECTORS`
+    load splits, solar `£/kWp`, maintenance rates and asset lives.
+  Do not present a placeholder as sourced, and do not add a figure that implies a
+  source it does not have. When you do source one, add it to the data files and to
+  the "Sourced" paragraph in the page footer.
+- **Tariffs resolve by consumption band, not by a flat rate.** `resolveBand()` picks
+  the band whose own price implies a consumption falling inside that band, because
+  price and consumption are mutually dependent. Gas prices are *not* monotonic
+  across bands in the current release, so never shortcut this to "take the
+  cheapest". `STATE.tariffAuto` false hands the fields back to the user.
 - **Grants are never auto-applied.** The grant panel lists UK programmes with
   their eligibility caveats as reference text only; the model applies nothing the
   user has not typed in. Do not add automatic grant eligibility logic without real

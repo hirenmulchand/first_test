@@ -211,6 +211,11 @@ button:hover { border-color: var(--accent); }
 .grantrow { display: grid; grid-template-columns: 1fr 92px; gap: 8px; align-items: end; margin-bottom: 9px; }
 .caveat { font-size: 0.75rem; color: var(--ink-soft); background: var(--surface-sunk); border: 1px solid var(--rule); border-radius: 3px; padding: 10px 12px; margin-top: 10px; }
 .caveat strong { color: var(--ink); font-weight: 600; }
+p.src { font-size: 0.71rem; line-height: 1.45; color: var(--ink-faint); margin: 2px 0 10px; }
+p.src strong { color: var(--ink-soft); font-weight: 600; }
+.srcpill { display:inline-block; font-family: var(--mono); font-size: 0.6rem; letter-spacing:0.04em;
+  text-transform: uppercase; padding: 1px 5px; border-radius: 2px; background: var(--accent-soft);
+  color: var(--good-ink); vertical-align: 1px; margin-left: 5px; }
 ul.tight { margin: 6px 0 0; padding-left: 18px; }
 ul.tight li { margin-bottom: 3px; }
 
@@ -225,7 +230,7 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
   <div>
     <div class="eyebrow">Screening model &middot; United Kingdom &middot; pre-tax</div>
     <h1>Energy retrofit payback model</h1>
-    <p class="standfirst">A first pass on a site's decarbonisation capex: what it costs, what it saves, when it pays back, and what the saving is worth at exit. Every coefficient below is an editable placeholder, not a quotation.</p>
+    <p class="standfirst">A first pass on a site's decarbonisation capex: what it costs, what it saves, when it pays back, and what the saving is worth at exit. Tariffs and solar yields come from published UK statistics; the capex rates and savings fractions are still editable placeholders, not quotations.</p>
   </div>
   <div class="btnrow" style="margin:0">
     <button type="button" id="copyBtn">Copy summary</button>
@@ -245,7 +250,7 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
         <input type="number" id="spend" min="0" step="1000" value="480000">
       </label>
       <label class="field">
-        <span class="lab">Region <span class="hint">solar yield</span></span>
+        <span class="lab">Region <span class="hint">PVGIS yield</span></span>
         <select id="region"></select>
       </label>
       <label class="field">
@@ -306,15 +311,23 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
         <summary>Assumptions &mdash; edit before you rely on any of this</summary>
         <div>
           <div class="subhead">Tariffs</div>
-          <div class="inline2">
-            <label class="field"><span class="lab">Electricity <span class="hint">p/kWh</span></span><input type="number" id="elecPrice" min="1" step="0.5" value="28"></label>
-            <label class="field"><span class="lab">Gas <span class="hint">p/kWh</span></span><input type="number" id="gasPrice" min="0.5" step="0.25" value="7.5"></label>
+          <div class="measure" style="padding-top:0">
+            <input type="checkbox" id="tariffAuto" checked>
+            <label for="tariffAuto"><div class="mname">Set from DESNZ consumption bands</div>
+            <div class="mmeta">QEP table 3.4.2, 2026 Q3, incl CCL</div></label>
           </div>
+          <div class="inline2">
+            <label class="field"><span class="lab">Electricity <span class="hint" id="elecHint">p/kWh</span></span><input type="number" id="elecPrice" min="1" step="0.25" value="24.91"></label>
+            <label class="field"><span class="lab">Gas <span class="hint" id="gasHint">p/kWh</span></span><input type="number" id="gasPrice" min="0.5" step="0.25" value="4.44"></label>
+          </div>
+          <p class="src" id="bandNote"></p>
           <div class="subhead">Solar PV</div>
           <div class="inline2">
             <label class="field"><span class="lab">System size <span class="hint">kWp</span></span><input type="number" id="solarKwp" min="0" step="10" value="250"></label>
             <label class="field"><span class="lab">Capex <span class="hint">&pound;/kWp</span></span><input type="number" id="solarCapex" min="0" step="25" value="750"></label>
           </div>
+          <label class="field"><span class="lab">Mounting <span class="hint">yield derate</span></span><select id="mounting"></select></label>
+          <p class="src">Yield from PVGIS 5.3 at optimal tilt; the flat-roof factor derates it for a ballasted 10-15&deg; layout. Capex is <strong>not</strong> sourced: DESNZ publishes &pound;1,204/kW median at 10-50&nbsp;kW (MCS, 2025/26) but the series stops at 50&nbsp;kW, so a 250&nbsp;kWp figure needs a quote.</p>
           <div class="inline2">
             <label class="field"><span class="lab">Self-consumed <span class="hint">%</span></span><input type="number" id="selfCons" min="0" max="100" step="5" value="70"></label>
             <label class="field"><span class="lab">Export price <span class="hint">p/kWh</span></span><input type="number" id="exportPrice" min="0" step="0.5" value="5"></label>
@@ -325,6 +338,7 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
             <label class="field"><span class="lab">Boiler efficiency <span class="hint">%</span></span><input type="number" id="boilerEff" min="40" max="100" step="1" value="82"></label>
           </div>
           <label class="field"><span class="lab">Heat pump capex <span class="hint">&pound; per annual kWh heat</span></span><input type="number" id="hpCapex" min="0" step="0.05" value="0.45"></label>
+          <p class="src">SCOP 2.8 is the median measured SPF from the Electrification of Heat demonstration (Energy Systems Catapult, 2020-22) &mdash; domestic retrofits, so treat it as indicative for a commercial plant room. Capex is unsourced.</p>
           <div class="subhead">Measure coefficients</div>
           <div id="coeffList"></div>
           <div class="subhead">Load split by end use</div>
@@ -387,7 +401,9 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
 </div>
 
 <footer class="foot">
-  <p><strong>What this is.</strong> A screening model for a first conversation, not an audit-grade estimate. The capex rates, savings fractions and load splits shipped here are illustrative placeholders chosen to be plausible for UK commercial sites; they are not quotations and they are not drawn from a verified dataset. Replace them with surveyed figures and supplier quotes before any of these numbers reaches an investment committee or a vendor's adviser. Payback and IRR are pre-tax and exclude capital allowances, financing cost, and any disruption to operations during installation.</p>
+  <p><strong>Sourced.</strong> Tariffs are DESNZ Quarterly Energy Prices table 3.4.2, 2026 Q3 provisional, including the Climate Change Levy, picked by the site's own consumption band (Open Government Licence v3.0). Solar yields are PVGIS 5.3 from the EU Commission's Joint Research Centre, queried per region at optimal tilt and derated for the mounting you choose. The 2.8 heat pump SCOP is the median measured SPF from the Electrification of Heat demonstration project, which monitored domestic retrofits rather than commercial plant.</p>
+  <p><strong>Not sourced.</strong> Every capex rate, every savings fraction and the end-use load splits remain illustrative placeholders chosen to be plausible for UK commercial sites. No open dataset covers UK commercial measure costs, and the official solar cost series stops at 50&nbsp;kW, so the &pound;/kWp here is a guess rather than a statistic. Capex moves payback and IRR harder than anything on the sourced list, so this is still the weakest part of the model. Replace it with supplier quotes before any of these numbers reaches an investment committee.</p>
+  <p><strong>Scope.</strong> A screening model for a first conversation, not an audit-grade estimate. Payback and IRR are pre-tax and exclude capital allowances, financing cost, and any disruption to operations during installation.</p>
 </footer>
 </div>
 
@@ -396,14 +412,65 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
 
 /* ---------- reference data: all editable, all illustrative ---------- */
 
+/* Solar yield: PVGIS 5.3 (EU Commission JRC), PVcalc API, 1 kWp crystalline
+   silicon, 14% system loss, optimal tilt. Queried 2026-12-20 at the latitude and
+   longitude shown. Optimal tilt is near 40 degrees; see MOUNTING for flat roofs. */
 var REGIONS = {
-  "scotland":   { name: "Scotland",            yield: 850,  dd: 1.18 },
-  "ni":         { name: "Northern Ireland",    yield: 880,  dd: 1.10 },
-  "northeng":   { name: "North of England",    yield: 900,  dd: 1.09 },
-  "midlands":   { name: "Midlands",            yield: 950,  dd: 1.00 },
-  "wales_sw":   { name: "Wales & South West",  yield: 1000, dd: 0.95 },
-  "london_se":  { name: "London & South East", yield: 1020, dd: 0.90 }
+  "scotland":   { name: "Scotland",            yield: 878,  lat: 56.00, lon: -3.80, tilt: 41 },
+  "ni":         { name: "Northern Ireland",    yield: 922,  lat: 54.60, lon: -5.93, tilt: 41 },
+  "northeng":   { name: "North of England",    yield: 956,  lat: 53.80, lon: -1.55, tilt: 41 },
+  "midlands":   { name: "Midlands",            yield: 971,  lat: 52.48, lon: -1.90, tilt: 40 },
+  "wales_sw":   { name: "Wales & South West",  yield: 1044, lat: 51.48, lon: -3.18, tilt: 39 },
+  "london_se":  { name: "London & South East", yield: 1023, lat: 51.51, lon: -0.13, tilt: 40 }
 };
+
+var MOUNTING = {
+  "flat":    { name: "Flat roof, ballasted 10-15°", factor: 0.88 },
+  "optimal": { name: "Pitched or optimal tilt", factor: 1.00 }
+};
+
+/* Non-domestic tariffs by consumption band, including the Climate Change Levy.
+   DESNZ Quarterly Energy Prices table 3.4.2, 2026 Q3 (provisional), published
+   2026-12-17, Open Government Licence v3.0. Bands are annual consumption in MWh,
+   from the methodology sheet of the same workbook. Gas is not monotonic across
+   bands in this release, which is why the band is resolved by consistency rather
+   than by taking the cheapest. */
+var TARIFF = {
+  label: "DESNZ QEP 3.4.2, 2026 Q3, incl CCL",
+  elec: [
+    { name: "Very Small",   min: 0,      max: 20,       p: 40.04 },
+    { name: "Small",        min: 20,     max: 499,      p: 32.02 },
+    { name: "Small/Medium", min: 500,    max: 1999,     p: 29.18 },
+    { name: "Medium",       min: 2000,   max: 19999,    p: 24.91 },
+    { name: "Large",        min: 20000,  max: 69999,    p: 23.41 },
+    { name: "Very Large",   min: 70000,  max: 150000,   p: 22.62 },
+    { name: "Extra Large",  min: 150000, max: Infinity, p: 21.99 }
+  ],
+  elecAvg: 24.18,
+  gas: [
+    { name: "Very Small", min: 0,      max: 278,      p: 12.18 },
+    { name: "Small",      min: 278,    max: 2777,     p: 5.39 },
+    { name: "Medium",     min: 2778,   max: 27777,    p: 4.44 },
+    { name: "Large",      min: 27778,  max: 277777,   p: 5.00 },
+    { name: "Very Large", min: 277778, max: Infinity, p: 5.01 }
+  ],
+  gasAvg: 6.07
+};
+
+/* Pick the band whose own price implies a consumption falling inside that band.
+   Near a boundary no band is self-consistent; then take the closest. */
+function resolveBand(spend, bands, avg) {
+  if (!(spend > 0)) return { price: avg, band: null, mwh: 0, exact: false };
+  var best = null, bestMiss = Infinity, i, b, mwh, miss;
+  for (i = 0; i < bands.length; i++) {
+    b = bands[i];
+    mwh = spend / (b.p / 100) / 1000;
+    if (mwh >= b.min && mwh <= b.max) return { price: b.p, band: b, mwh: mwh, exact: true };
+    miss = mwh < b.min ? (b.min - mwh) : (mwh - b.max);
+    if (miss < bestMiss) { bestMiss = miss; best = { price: b.p, band: b, mwh: mwh, exact: false }; }
+  }
+  return best;
+}
 
 var SECTORS = {
   "office":     { name: "Office",
@@ -458,7 +525,8 @@ var DEFAULT_ON = { led: true, controls: true, vsd: false, air: false, refrig: fa
 var STATE = {
   spend: 480000, region: "midlands", sector: "office", elecShare: 72, area: 4500,
   discount: 12, inflation: 3, horizon: 15, exitYear: 5, multiple: 8,
-  elecPrice: 28, gasPrice: 7.5,
+  tariffAuto: true, mounting: "flat",
+  elecPrice: 24.91, gasPrice: 4.44,
   solarKwp: 250, solarCapex: 750, selfCons: 70, exportPrice: 5,
   scop: 2.8, boilerEff: 82, hpCapex: 0.45,
   on: Object.assign({}, DEFAULT_ON),
@@ -527,6 +595,13 @@ function compute() {
 
   var elecSpend = S.spend * (S.elecShare / 100);
   var gasSpend  = S.spend * (1 - S.elecShare / 100);
+  var tariff = null;
+  if (S.tariffAuto) {
+    tariff = { e: resolveBand(elecSpend, TARIFF.elec, TARIFF.elecAvg),
+               g: resolveBand(gasSpend, TARIFF.gas, TARIFF.gasAvg) };
+    ep = tariff.e.price / 100; gp = tariff.g.price / 100;
+    S.elecPrice = tariff.e.price; S.gasPrice = tariff.g.price;
+  }
   var elecKwh = ep > 0 ? elecSpend / ep : 0;
   var gasKwh  = gp > 0 ? gasSpend / gp : 0;
 
@@ -558,7 +633,8 @@ function compute() {
 
     if (m.special === "solar") {
       var kwp = Math.max(0, Number(S.solarKwp) || 0);
-      var gen = kwp * region.yield;
+      var mount = (MOUNTING[S.mounting] || MOUNTING.flat).factor;
+      var gen = kwp * region.yield * mount;
       var selfFrac = Math.min(1, Math.max(0, S.selfCons / 100));
       var remaining = poolTotal("elec");
       var self = Math.min(gen * selfFrac, remaining);
@@ -567,7 +643,8 @@ function compute() {
       elecSaved = self;
       // export revenue is not a kWh saving; carry it as cash
       m._exportCash = exported * (S.exportPrice / 100);
-      detail = kwp.toFixed(0) + " kWp · " + Math.round(gen).toLocaleString("en-GB") + " kWh/yr at " + region.yield + " kWh/kWp";
+      detail = kwp.toFixed(0) + " kWp · " + Math.round(gen).toLocaleString("en-GB") + " kWh/yr · " +
+               region.yield + " kWh/kWp PVGIS × " + mount.toFixed(2) + " mounting";
       // draw self-consumption proportionally off the electrical pools
       if (remaining > 0) {
         var f = self / remaining;
@@ -697,7 +774,8 @@ function compute() {
   });
 
   return { rows: rows, port: port, baseline: baseRows, H: H, ey: ey, disc: disc,
-           elecKwh: elecKwh, gasKwh: gasKwh, grantTotal: grantTotal, grantApplied: grantApplied, region: region };
+           elecKwh: elecKwh, gasKwh: gasKwh, grantTotal: grantTotal, grantApplied: grantApplied,
+           region: region, tariff: tariff };
 }
 
 /* ---------- formatting ---------- */
@@ -799,6 +877,26 @@ function drawChart(res) {
 
 function render() {
   var res = compute(), S = STATE, p = res.port;
+
+  /* tariff band feedback */
+  var eEl = document.getElementById("elecPrice"), gEl = document.getElementById("gasPrice");
+  eEl.disabled = S.tariffAuto; gEl.disabled = S.tariffAuto;
+  if (S.tariffAuto && res.tariff) {
+    eEl.value = res.tariff.e.price; gEl.value = res.tariff.g.price;
+    document.getElementById("elecHint").textContent = res.tariff.e.band ? res.tariff.e.band.name : "p/kWh";
+    document.getElementById("gasHint").textContent  = res.tariff.g.band ? res.tariff.g.band.name : "p/kWh";
+    document.getElementById("bandNote").innerHTML =
+      "About " + Math.round(res.elecKwh / 1000).toLocaleString("en-GB") + "\u00a0MWh electricity and " +
+      Math.round(res.gasKwh / 1000).toLocaleString("en-GB") + "\u00a0MWh gas a year puts this site in the <strong>" +
+      (res.tariff.e.band ? res.tariff.e.band.name : "?") + "</strong> electricity and <strong>" +
+      (res.tariff.g.band ? res.tariff.g.band.name : "?") + "</strong> gas bands. " +
+      ((res.tariff.e.exact && res.tariff.g.exact) ? "" : "One band falls on a boundary, so the nearest was taken. ") +
+      "Source: " + TARIFF.label + ".";
+  } else {
+    document.getElementById("elecHint").textContent = "p/kWh";
+    document.getElementById("gasHint").textContent = "p/kWh";
+    document.getElementById("bandNote").textContent = "Tariffs entered by hand; DESNZ bands not applied.";
+  }
 
   var hurdleMet = p.irr !== null && p.irr >= S.discount / 100;
   var tiles = [
@@ -909,6 +1007,11 @@ function buildSelects() {
   s.innerHTML = Object.keys(SECTORS).map(function (k) {
     return '<option value="' + k + '"' + (k === STATE.sector ? " selected" : "") + '>' + SECTORS[k].name + '</option>';
   }).join("");
+  var m = document.getElementById("mounting");
+  m.innerHTML = Object.keys(MOUNTING).map(function (k) {
+    return '<option value="' + k + '"' + (k === STATE.mounting ? " selected" : "") + '>' + MOUNTING[k].name +
+      " \u00b7 \u00d7" + MOUNTING[k].factor.toFixed(2) + '</option>';
+  }).join("");
 }
 
 function buildMeasures() {
@@ -988,6 +1091,8 @@ function wire() {
     el.addEventListener("input", function () { STATE[id] = Number(el.value); render(); });
   });
   document.getElementById("region").addEventListener("change", function (e) { STATE.region = e.target.value; render(); });
+  document.getElementById("tariffAuto").addEventListener("change", function (e) { STATE.tariffAuto = e.target.checked; render(); });
+  document.getElementById("mounting").addEventListener("change", function (e) { STATE.mounting = e.target.value; render(); });
   document.getElementById("sector").addEventListener("change", function (e) {
     STATE.sector = e.target.value;
     STATE.endUse = cloneSplit(STATE.sector);
@@ -1019,7 +1124,11 @@ function wire() {
       lines.push("  " + x.name + " — capex " + money(x.netCapex) + ", saving " + money(x.saving - x.maint) +
         "/yr, payback " + (x.payback === null ? "n/a" : x.payback.toFixed(1) + " yr") + ", IRR " + pct(x.irr, 1));
     });
-    lines.push("", "Illustrative placeholder coefficients — not quotations. Pre-tax.");
+    lines.push("");
+    lines.push("Tariffs: " + (S.tariffAuto ? TARIFF.label : "entered by hand") + " — " +
+               S.elecPrice + "p electricity, " + S.gasPrice + "p gas.");
+    lines.push("Solar yield: PVGIS 5.3, " + REGIONS[S.region].yield + " kWh/kWp, " + MOUNTING[S.mounting].name + ".");
+    lines.push("Capex rates and savings fractions are illustrative placeholders, not quotations. Pre-tax.");
     var txt = lines.join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(function () {
