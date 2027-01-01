@@ -19,24 +19,57 @@ ComStock aggregates are reachable without credentials over plain HTTPS, for exam
 (a gzipped tar holding one CSV, around 290 MB; stream it rather than storing it).
 `upgrades_lookup.json` in the release root maps upgrade ids to names.
 
-## Identified, not yet used
+## BEES, now the backbone of the model
 
-- **[Building Energy Efficiency Survey (BEES)](https://www.gov.uk/government/publications/building-energy-efficiency-survey-bees)** — DESNZ/DECC, England and Wales,
-  2014–15 data, ten sectors. The correct UK replacement for the ComStock end-use
-  splits, and the single most valuable remaining source. Published as PDF reports
-  rather than machine-readable tables, so it needs extraction from the overarching
-  report's Table 3.1 and Appendix B.
+[**Building Energy Efficiency Survey**](https://www.gov.uk/government/publications/building-energy-efficiency-survey-bees) — DECC/DESNZ, 2014–15, England and Wales,
+Open Government Licence v3.0. It ships **machine-readable Excel tables**, contrary
+to the earlier note here that it was PDF-only; `Overarching_report_excel_tables_publish.xlsx`
+carries every table used:
+
+| Table | What it gives | Where it lands |
+|---|---|---|
+| B.3 | Consumption GWh by end use, fuel and sector | `SECTORS` load splits, `elecShare` |
+| 4.5 | Technical abatement potential GWh by measure type and sector | `MEASURES[].frac`, per sector |
+| 4.4 | Capital cost and GWh saved by measure type | `MEASURES[].capexRate`, £ per annual kWh saved |
+
+`extract_bees.py` pulls the three tables; `derive_bees.py` turns them into
+`bees-derived.json`, which is what the page's data block was generated from. Rerun
+both to refresh.
+
+**The reliability rule.** Some sector cells rest on denominators of 10–60 GWh,
+where the source's rounding makes the ratio meaningless — Hospitality small
+appliances came out at 200%. Any cell with a pool under 100 GWh, or a ratio over
+90%, falls back to the England-and-Wales figure. Six cells were substituted; the
+script prints which.
+
+**Limits to respect.** 2014–15 vintage, so lighting headroom is overstated for a
+site that has already relit. Capex figures are national averages, not quotes.
+Savings are *technical* potential, not what is cost-effective at one site. England
+and Wales only. BEES covers building services, so industrial process load and
+compressed air are absent — hence the `process` pool defaulting to zero. BEES sums
+its measure types without netting interactions; the model applies them in sequence
+instead, so it runs below BEES's own totals.
 - **[ND-NEED](https://www.gov.uk/government/collections/non-domestic-buildings-energy-use-project)** — consumption and intensity by building use, updated far more
   recently than BEES, but carries no end-use breakdown.
 - **[Fossil fuel price assumptions](https://www.gov.uk/government/collections/fossil-fuel-price-assumptions)** and the Green Book supplementary guidance — official
   projections to 2050 in real terms. These should replace the flat energy-inflation
   input, which is currently a single user-entered percentage.
 
-## The gap no open dataset closed
+## Still unsourced
 
-Capex per annual kWh saved, incremental maintenance, and asset life, for every
-measure except solar. These drive payback and IRR more strongly than anything the
-sources above correct, and they remain unsourced guesses. UK measure costs sit in
-commercial databases (BSRIA, SPONS, supplier quotes), not in open data. Treat the
-capex column as the weakest part of the model regardless of how well sourced the
-energy side becomes.
+BEES closed the capex gap this file previously called unclosable, by publishing
+cost and saving side by side in table 4.4. What remains:
+
+- Asset lives and maintenance rates for every measure.
+- The compressed air / process measure, absent from BEES entirely.
+- Solar £/kWp above 50 kW, and heat pump capex.
+- Heat pumps as a fuel switch: BEES predates them as a mainstream measure, so its
+  abatement tables carry nothing for them.
+
+## Superseded
+
+NREL ComStock supplied the load splits and measure savings before BEES replaced
+them. Its figures stay in `sourced-assumptions.json` for comparison — its LED
+saving of 33% of interior lighting against BEES's 47–58% is the sharpest
+disagreement, and the gap is mostly baseline vintage: ComStock models a partly
+converted 2025 stock, BEES a 2014–15 one.

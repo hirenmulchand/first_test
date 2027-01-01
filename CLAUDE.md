@@ -39,11 +39,16 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
 - **Know which coefficients are sourced and which are not.** `data/SOURCES.md` and
   `data/sourced-assumptions.json` record provenance, licence and caveats; keep them
   in step with any change here.
-  - *Sourced*: tariffs (`TARIFF`, DESNZ QEP 3.4.2, by consumption band), solar
-    yields (`REGIONS`, PVGIS 5.3, per-region lat/lon), heat pump SCOP (measured
-    median SPF, Electrification of Heat).
-  - *Placeholders*: every `capexRate`, every `frac` in `MEASURES`, the `SECTORS`
-    load splits, solar `£/kWp`, maintenance rates and asset lives.
+  - *Sourced*: `SECTORS` load splits and `elecShare` (BEES table B.3), every
+    `frac` and `capexRate` in `MEASURES` (BEES tables 4.5 and 4.4), tariffs
+    (`TARIFF`, DESNZ QEP 3.4.2, by consumption band), solar yields (`REGIONS`,
+    PVGIS 5.3), heat pump SCOP (Electrification of Heat).
+  - *Placeholders*: asset lives, maintenance rates, the `compressed` measure,
+    solar `£/kWp`, heat pump capex. A measure with no `bees` property is
+    unsourced and the UI marks it so.
+  The BEES data block in `index.html` is **generated**, not hand-written: edit
+  `data/extract_bees.py` and `data/derive_bees.py` and regenerate rather than
+  retyping numbers into the page.
   Do not present a placeholder as sourced, and do not add a figure that implies a
   source it does not have. When you do source one, add it to the data files and to
   the "Sourced" paragraph in the page footer.
@@ -52,6 +57,15 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
   price and consumption are mutually dependent. Gas prices are *not* monotonic
   across bands in the current release, so never shortcut this to "take the
   cheapest". `STATE.tariffAuto` false hands the fields back to the user.
+- **Savings fractions are per sector, capex rates are national.** `MEASURES[].frac`
+  is an object keyed by sector, because BEES reports abatement by sector; read it
+  through `effFrac(m, sectorKey)`, never directly. `capexRate` is a single national
+  average. Changing sector clears any coefficient overrides, since an override
+  typed against one sector means nothing in another.
+- **`pools: "ALL"`** marks a whole-site measure (BMS, carbon management) that
+  attacks every remaining end use in both fuels. Those must stay last among the
+  efficiency measures in `MEASURES`, after the specific ones have cut the load
+  they would otherwise claim against.
 - **Grants are never auto-applied.** The grant panel lists UK programmes with
   their eligibility caveats as reference text only; the model applies nothing the
   user has not typed in. Do not add automatic grant eligibility logic without real

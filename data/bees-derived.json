@@ -1,0 +1,332 @@
+{
+ "sectors": {
+  "retail": {
+   "name": "Retail",
+   "bees": "Retail",
+   "total_gwh": 27330,
+   "elecShare": 79.3,
+   "elec": {
+    "Lighting": 0.2756,
+    "Cooling & humidification": 0.0439,
+    "Fans": 0.0397,
+    "Cooled storage": 0.3213,
+    "ICT equipment": 0.0042,
+    "Small power": 0.0245,
+    "Catering": 0.0249,
+    "Other": 0.0974,
+    "Heating": 0.1602,
+    "Hot water": 0.0083
+   },
+   "gas": {
+    "Catering": 0.0423,
+    "Heating": 0.9295,
+    "Hot water": 0.0282
+   }
+  },
+  "office": {
+   "name": "Offices",
+   "bees": "Offices",
+   "total_gwh": 27640,
+   "elecShare": 68.2,
+   "elec": {
+    "Lighting": 0.1549,
+    "Cooling & humidification": 0.1141,
+    "Fans": 0.0743,
+    "Cooled storage": 0.0005,
+    "ICT equipment": 0.3687,
+    "Small power": 0.1119,
+    "Catering": 0.0186,
+    "Other": 0.0308,
+    "Heating": 0.0971,
+    "Hot water": 0.0292
+   },
+   "gas": {
+    "Cooling & humidification": 0.0148,
+    "Catering": 0.0353,
+    "Other": 0.0182,
+    "Heating": 0.8532,
+    "Hot water": 0.0785
+   }
+  },
+  "hospitality": {
+   "name": "Hospitality",
+   "bees": "Hospitality",
+   "total_gwh": 16970,
+   "elecShare": 51.5,
+   "elec": {
+    "Lighting": 0.0789,
+    "Cooling & humidification": 0.032,
+    "Fans": 0.0721,
+    "Cooled storage": 0.1545,
+    "Small power": 0.0046,
+    "Catering": 0.5435,
+    "Other": 0.0526,
+    "Heating": 0.0423,
+    "Hot water": 0.0195
+   },
+   "gas": {
+    "Catering": 0.4702,
+    "Other": 0.0219,
+    "Heating": 0.3852,
+    "Hot water": 0.1227
+   }
+  },
+  "industrial": {
+   "name": "Industrial",
+   "bees": "Industrial",
+   "total_gwh": 25720,
+   "elecShare": 44.0,
+   "elec": {
+    "Lighting": 0.6835,
+    "Cooling & humidification": 0.0539,
+    "Fans": 0.069,
+    "Cooled storage": 0.0018,
+    "ICT equipment": 0.0239,
+    "Small power": 0.0469,
+    "Catering": 0.0159,
+    "Other": 0.0424,
+    "Heating": 0.0504,
+    "Hot water": 0.0124
+   },
+   "gas": {
+    "Catering": 0.0083,
+    "Heating": 0.975,
+    "Hot water": 0.0167
+   }
+  },
+  "storage": {
+   "name": "Warehouse & storage",
+   "bees": "Storage",
+   "total_gwh": 13090,
+   "elecShare": 56.8,
+   "elec": {
+    "Lighting": 0.3903,
+    "Cooling & humidification": 0.0202,
+    "Fans": 0.0336,
+    "Cooled storage": 0.249,
+    "ICT equipment": 0.0363,
+    "Small power": 0.0525,
+    "Catering": 0.0081,
+    "Other": 0.1184,
+    "Heating": 0.0754,
+    "Hot water": 0.0162
+   },
+   "gas": {
+    "Catering": 0.0071,
+    "Heating": 0.9647,
+    "Hot water": 0.0283
+   }
+  },
+  "health": {
+   "name": "Health",
+   "bees": "Health",
+   "total_gwh": 17380,
+   "elecShare": 35.9,
+   "elec": {
+    "Lighting": 0.2035,
+    "Cooling & humidification": 0.0721,
+    "Fans": 0.1571,
+    "Cooled storage": 0.008,
+    "ICT equipment": 0.0096,
+    "Small power": 0.141,
+    "Catering": 0.0481,
+    "Other": 0.3157,
+    "Heating": 0.0208,
+    "Hot water": 0.024
+   },
+   "gas": {
+    "Catering": 0.035,
+    "Other": 0.1831,
+    "Heating": 0.5907,
+    "Hot water": 0.1912
+   }
+  },
+  "education": {
+   "name": "Education",
+   "bees": "Education",
+   "total_gwh": 15020,
+   "elecShare": 32.9,
+   "elec": {
+    "Lighting": 0.2976,
+    "Cooling & humidification": 0.0385,
+    "Fans": 0.0911,
+    "Cooled storage": 0.0101,
+    "ICT equipment": 0.0526,
+    "Small power": 0.1255,
+    "Catering": 0.1255,
+    "Other": 0.1741,
+    "Heating": 0.0364,
+    "Hot water": 0.0486
+   },
+   "gas": {
+    "Catering": 0.0506,
+    "Other": 0.0119,
+    "Heating": 0.8165,
+    "Hot water": 0.121
+   }
+  },
+  "leisure": {
+   "name": "Community, arts & leisure",
+   "bees": "Community, arts & leisure",
+   "total_gwh": 11790,
+   "elecShare": 31.3,
+   "elec": {
+    "Lighting": 0.2087,
+    "Cooling & humidification": 0.084,
+    "Fans": 0.1165,
+    "Cooled storage": 0.1328,
+    "ICT equipment": 0.0027,
+    "Small power": 0.0136,
+    "Catering": 0.0976,
+    "Other": 0.206,
+    "Heating": 0.1247,
+    "Hot water": 0.0136
+   },
+   "gas": {
+    "Catering": 0.0642,
+    "Other": 0.2432,
+    "Heating": 0.6617,
+    "Hot water": 0.0309
+   }
+  }
+ },
+ "frac": {
+  "Lighting": {
+   "_national": 0.4459,
+   "retail": 0.4724,
+   "office": 0.5651,
+   "hospitality": 0.5797,
+   "industrial": 0.3208,
+   "storage": 0.4483,
+   "health": 0.5433,
+   "education": 0.4966,
+   "leisure": 0.5455
+  },
+  "Ventilation": {
+   "_national": 0.5323,
+   "retail": 0.5698,
+   "office": 0.5143,
+   "hospitality": 0.4921,
+   "industrial": 0.6026,
+   "storage": 0.52,
+   "health": 0.5714,
+   "education": 0.4667,
+   "leisure": 0.4651
+  },
+  "Air conditioning and cooling": {
+   "_national": 0.2411,
+   "retail": 0.2316,
+   "office": 0.25,
+   "hospitality": 0.25,
+   "industrial": 0.2131,
+   "storage": 0.1333,
+   "health": 0.3111,
+   "education": 0.2105,
+   "leisure": 0.2258
+  },
+  "Cooled storage": {
+   "_national": 0.1985,
+   "retail": 0.1609,
+   "office": 0.1985,
+   "hospitality": 0.4074,
+   "industrial": 0.1985,
+   "storage": 0.1514,
+   "health": 0.1985,
+   "education": 0.1985,
+   "leisure": 0.2857
+  },
+  "Building fabric": {
+   "_national": 0.1236,
+   "retail": 0.103,
+   "office": 0.135,
+   "hospitality": 0.1695,
+   "industrial": 0.1279,
+   "storage": 0.1047,
+   "health": 0.1252,
+   "education": 0.1165,
+   "leisure": 0.1237
+  },
+  "Space heating": {
+   "_national": 0.1385,
+   "retail": 0.119,
+   "office": 0.1693,
+   "hospitality": 0.1638,
+   "industrial": 0.0978,
+   "storage": 0.1063,
+   "health": 0.1431,
+   "education": 0.1653,
+   "leisure": 0.1753
+  },
+  "Hot water": {
+   "_national": 0.1911,
+   "retail": 0.1471,
+   "office": 0.1774,
+   "hospitality": 0.0847,
+   "industrial": 0.2105,
+   "storage": 0.1786,
+   "health": 0.1798,
+   "education": 0.274,
+   "leisure": 0.2667
+  },
+  "Small appliances": {
+   "_national": 0.1031,
+   "retail": 0.1129,
+   "office": 0.1137,
+   "hospitality": 0.1031,
+   "industrial": 0.0375,
+   "storage": 0.0152,
+   "health": 0.0532,
+   "education": 0.0568,
+   "leisure": 0.1031
+  },
+  "Building services distribution systems": {
+   "_national": 0.0591,
+   "retail": 0.0427,
+   "office": 0.1892,
+   "hospitality": 0.0156,
+   "industrial": 0.5,
+   "storage": 0.0795,
+   "health": 0.0249,
+   "education": 0.0612,
+   "leisure": 0.0073
+  },
+  "Building instrumentation and control": {
+   "_national": 0.0696,
+   "retail": 0.0465,
+   "office": 0.0517,
+   "hospitality": 0.0501,
+   "industrial": 0.098,
+   "storage": 0.0833,
+   "health": 0.0817,
+   "education": 0.0779,
+   "leisure": 0.0721
+  },
+  "Carbon and Energy Management": {
+   "_national": 0.0782,
+   "retail": 0.0498,
+   "office": 0.0705,
+   "hospitality": 0.043,
+   "industrial": 0.0953,
+   "storage": 0.0688,
+   "health": 0.1105,
+   "education": 0.1132,
+   "leisure": 0.0797
+  }
+ },
+ "capex": {
+  "All sub-sectors": 0.45,
+  "Air conditioning and cooling": 1.054,
+  "Building fabric": 0.77,
+  "Building instrumentation and control": 0.219,
+  "Building services distribution systems": 1.724,
+  "Carbon and Energy Management": 0.128,
+  "Hot water": 0.327,
+  "Humidification": 1.7,
+  "Lighting": 0.403,
+  "Cooled storage": 0.558,
+  "Small appliances": 1.494,
+  "Space heating": 0.403,
+  "Swimming pools": 0.43,
+  "Ventilation": 0.97
+ }
+}

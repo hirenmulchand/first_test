@@ -230,7 +230,7 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
   <div>
     <div class="eyebrow">Screening model &middot; United Kingdom &middot; pre-tax</div>
     <h1>Energy retrofit payback model</h1>
-    <p class="standfirst">A first pass on a site's decarbonisation capex: what it costs, what it saves, when it pays back, and what the saving is worth at exit. Tariffs and solar yields come from published UK statistics; the capex rates and savings fractions are still editable placeholders, not quotations.</p>
+    <p class="standfirst">A first pass on a site's decarbonisation capex: what it costs, what it saves, when it pays back, and what the saving is worth at exit. Load splits, savings and capex come from the government's Building Energy Efficiency Survey, tariffs from DESNZ and solar yields from PVGIS. Every figure stays editable, and none of them is a quotation.</p>
   </div>
   <div class="btnrow" style="margin:0">
     <button type="button" id="copyBtn">Copy summary</button>
@@ -260,7 +260,7 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
       <div class="inline2">
         <label class="field">
           <span class="lab">Electricity <span class="hint">% spend</span></span>
-          <input type="number" id="elecShare" min="0" max="100" step="1" value="72">
+          <input type="number" id="elecShare" min="0" max="100" step="0.1" value="68.2">
         </label>
         <label class="field">
           <span class="lab">Floor area <span class="hint">m&sup2;</span></span>
@@ -389,7 +389,7 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
 
     <section class="block">
       <h2>Energy baseline</h2>
-      <p class="note">Derived top-down from spend and tariff, then apportioned by the sector's end-use split. Adjust the split in the assumptions panel if you have metered data. Where solar is selected, self-consumed generation is netted off the electrical end uses in proportion, so the &ldquo;after measures&rdquo; column is energy bought, not energy used — the building still consumes it, you no longer pay for it.</p>
+      <p class="note">Derived top-down from spend and tariff, then apportioned across end uses using the BEES split for this sector. Adjust it in the assumptions panel if you have metered data. Where solar is selected, self-consumed generation is netted off the electrical end uses in proportion, so the &ldquo;after measures&rdquo; column is energy bought, not energy used — the building still consumes it, you no longer pay for it.</p>
       <div class="tablewrap">
         <table id="baselineTable">
           <thead><tr><th>End use</th><th>Fuel</th><th>Baseline kWh/yr</th><th>Cost/yr</th><th>After measures</th><th>Reduction</th></tr></thead>
@@ -401,8 +401,9 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
 </div>
 
 <footer class="foot">
-  <p><strong>Sourced.</strong> Tariffs are DESNZ Quarterly Energy Prices table 3.4.2, 2026 Q3 provisional, including the Climate Change Levy, picked by the site's own consumption band (Open Government Licence v3.0). Solar yields are PVGIS 5.3 from the EU Commission's Joint Research Centre, queried per region at optimal tilt and derated for the mounting you choose. The 2.8 heat pump SCOP is the median measured SPF from the Electrification of Heat demonstration project, which monitored domestic retrofits rather than commercial plant.</p>
-  <p><strong>Not sourced.</strong> Every capex rate, every savings fraction and the end-use load splits remain illustrative placeholders chosen to be plausible for UK commercial sites. No open dataset covers UK commercial measure costs, and the official solar cost series stops at 50&nbsp;kW, so the &pound;/kWp here is a guess rather than a statistic. Capex moves payback and IRR harder than anything on the sourced list, so this is still the weakest part of the model. Replace it with supplier quotes before any of these numbers reaches an investment committee.</p>
+  <p><strong>Sourced.</strong> End-use load splits, measure savings and measure capex all come from the <strong>Building Energy Efficiency Survey (BEES)</strong>, DECC/DESNZ, 2014-15, England and Wales: table B.3 for the split of each sector's energy across end uses, table 4.5 for technical abatement potential by measure and sector, and table 4.4 for the capital cost of each measure type against the energy it saves, which gives the &pound; per annual kWh saved used here. Tariffs are DESNZ Quarterly Energy Prices table 3.4.2, 2026 Q3 provisional, including the Climate Change Levy, picked by the site's own consumption band (Open Government Licence v3.0). Solar yields are PVGIS 5.3 from the EU Commission's Joint Research Centre, queried per region at optimal tilt and derated for the mounting you choose. The 2.8 heat pump SCOP is the median measured SPF from the Electrification of Heat demonstration project, which monitored domestic retrofits rather than commercial plant.</p>
+  <p><strong>Read BEES with care.</strong> Its data is from 2014-15, so the lighting headroom it records has been partly taken already by LED conversions since; a site that has relit will not repeat these savings. Its capex figures are national averages across building sizes and sub-measures, not quotes, and its savings are <em>technical</em> potential rather than what is cost-effective at one site. It covers England and Wales, and it measures building services, so industrial <em>process</em> load and compressed air are absent entirely &mdash; the process pool here defaults to zero and must be entered from your own metering. BEES also sums its measure types without netting their interactions; this model instead applies them in sequence against a falling baseline, so its totals run below BEES's own.</p>
+  <p><strong>Still not sourced.</strong> Asset lives, maintenance rates, the compressed air measure, solar &pound;/kWp above 50&nbsp;kW, and the heat pump capex. Replace them with supplier quotes before any of these numbers reaches an investment committee.</p>
   <p><strong>Scope.</strong> A screening model for a first conversation, not an audit-grade estimate. Payback and IRR are pre-tax and exclude capital allowances, financing cost, and any disruption to operations during installation.</p>
 </footer>
 </div>
@@ -472,58 +473,105 @@ function resolveBand(spend, bands, avg) {
   return best;
 }
 
-var SECTORS = {
-  "office":     { name: "Office",
-    elecShare: 72,
-    elec: { lighting: 0.20, cooling: 0.14, motors: 0.06, air: 0.00, refrig: 0.02, itplant: 0.40, other: 0.18 },
-    gas:  { heating: 0.80, hotwater: 0.15, process: 0.05 } },
-  "industrial": { name: "Light industrial",
-    elecShare: 68,
-    elec: { lighting: 0.12, cooling: 0.05, motors: 0.28, air: 0.18, refrig: 0.03, itplant: 0.14, other: 0.20 },
-    gas:  { heating: 0.45, hotwater: 0.05, process: 0.50 } },
-  "warehouse":  { name: "Warehouse & logistics",
-    elecShare: 62,
-    elec: { lighting: 0.35, cooling: 0.04, motors: 0.12, air: 0.06, refrig: 0.05, itplant: 0.13, other: 0.25 },
-    gas:  { heating: 0.85, hotwater: 0.10, process: 0.05 } },
-  "retail":     { name: "Retail",
-    elecShare: 75,
-    elec: { lighting: 0.30, cooling: 0.17, motors: 0.05, air: 0.00, refrig: 0.12, itplant: 0.16, other: 0.20 },
-    gas:  { heating: 0.80, hotwater: 0.15, process: 0.05 } }
-};
-
 var END_USE_LABELS = {
-  lighting: "Lighting", cooling: "Cooling & ventilation", motors: "Motors & drives",
-  air: "Compressed air", refrig: "Refrigeration", itplant: "IT & small power", other: "Other electrical",
-  heating: "Space heating", hotwater: "Hot water", process: "Process heat"
+  lighting: "Lighting", cooling: "Cooling & humidification", fans: "Fans",
+  coldstore: "Cooled storage", ict: "ICT equipment", smallpower: "Small power",
+  catering: "Catering", other: "Other (pumps, controls, lifts)",
+  heating: "Space heating", hotwater: "Hot water",
+  process: "Process & compressed air"
 };
 
-/* Each measure: the end-use pool it attacks, the fraction of that pool it removes,
-   capex as GBP per annual kWh saved, asset life, and optional mid-life spend. */
+/* Load splits: BEES (Building Energy Efficiency Survey), DECC/DESNZ, table B.3,
+   "Energy consumption simplified energy end use by sector and energy type",
+   2014-15, England and Wales, Open Government Licence v3.0. Shares are of each
+   fuel's own subtotal. BEES measures building services; industrial PROCESS load
+   and compressed air are not identified, hence the separate "process" pool which
+   defaults to zero -- enter it from your own metering. */
+var SECTORS = {
+  "retail": { name: "Retail", beesStock: 27330, elecShare: 79.3,
+    elec: { lighting: 0.2756, cooling: 0.0439, fans: 0.0397, coldstore: 0.3213, ict: 0.0042, smallpower: 0.0245, catering: 0.0249, other: 0.0974, heating: 0.1602, hotwater: 0.0083, process: 0 },
+    gas:  { catering: 0.0423, heating: 0.9295, hotwater: 0.0282 } },
+  "office": { name: "Offices", beesStock: 27640, elecShare: 68.2,
+    elec: { lighting: 0.1549, cooling: 0.1141, fans: 0.0743, coldstore: 0.0005, ict: 0.3687, smallpower: 0.1119, catering: 0.0186, other: 0.0308, heating: 0.0971, hotwater: 0.0292, process: 0 },
+    gas:  { cooling: 0.0148, catering: 0.0353, other: 0.0182, heating: 0.8532, hotwater: 0.0785 } },
+  "hospitality": { name: "Hospitality", beesStock: 16970, elecShare: 51.5,
+    elec: { lighting: 0.0789, cooling: 0.0320, fans: 0.0721, coldstore: 0.1545, smallpower: 0.0046, catering: 0.5435, other: 0.0526, heating: 0.0423, hotwater: 0.0195, process: 0 },
+    gas:  { catering: 0.4702, other: 0.0219, heating: 0.3852, hotwater: 0.1227 } },
+  "industrial": { name: "Industrial", beesStock: 25720, elecShare: 44.0,
+    elec: { lighting: 0.6835, cooling: 0.0539, fans: 0.0690, coldstore: 0.0018, ict: 0.0239, smallpower: 0.0469, catering: 0.0159, other: 0.0424, heating: 0.0504, hotwater: 0.0124, process: 0 },
+    gas:  { catering: 0.0083, heating: 0.9750, hotwater: 0.0167 } },
+  "storage": { name: "Warehouse & storage", beesStock: 13090, elecShare: 56.8,
+    elec: { lighting: 0.3903, cooling: 0.0202, fans: 0.0336, coldstore: 0.2490, ict: 0.0363, smallpower: 0.0525, catering: 0.0081, other: 0.1184, heating: 0.0754, hotwater: 0.0162, process: 0 },
+    gas:  { catering: 0.0071, heating: 0.9647, hotwater: 0.0283 } },
+  "health": { name: "Health", beesStock: 17380, elecShare: 35.9,
+    elec: { lighting: 0.2035, cooling: 0.0721, fans: 0.1571, coldstore: 0.0080, ict: 0.0096, smallpower: 0.1410, catering: 0.0481, other: 0.3157, heating: 0.0208, hotwater: 0.0240, process: 0 },
+    gas:  { catering: 0.0350, other: 0.1831, heating: 0.5907, hotwater: 0.1912 } },
+  "education": { name: "Education", beesStock: 15020, elecShare: 32.9,
+    elec: { lighting: 0.2976, cooling: 0.0385, fans: 0.0911, coldstore: 0.0101, ict: 0.0526, smallpower: 0.1255, catering: 0.1255, other: 0.1741, heating: 0.0364, hotwater: 0.0486, process: 0 },
+    gas:  { catering: 0.0506, other: 0.0119, heating: 0.8165, hotwater: 0.1210 } },
+  "leisure": { name: "Community, arts & leisure", beesStock: 11790, elecShare: 31.3,
+    elec: { lighting: 0.2087, cooling: 0.0840, fans: 0.1165, coldstore: 0.1328, ict: 0.0027, smallpower: 0.0136, catering: 0.0976, other: 0.2060, heating: 0.1247, hotwater: 0.0136, process: 0 },
+    gas:  { catering: 0.0642, other: 0.2432, heating: 0.6617, hotwater: 0.0309 } }
+};
+
+/* Measure savings: BEES table 4.5, technical abatement potential in GWh/yr by
+   measure type and sector, divided by that sector's consumption for the end uses
+   the measure attacks (table B.3). Capex: BEES table 4.4, total capital cost of
+   the measure type divided by its total annual energy saving, giving GBP per
+   annual kWh saved -- a national average across building sizes and sub-measures.
+   Where a sector's pool was under 100 GWh, or the ratio exceeded 90% (rounding in
+   small cells), the England-and-Wales figure is used instead; those are marked
+   natl: true. BEES sums its measure types without netting interactions; this model
+   instead applies them in sequence against a falling baseline, so its totals are
+   more conservative than BEES's own. */
 var MEASURES = [
-  { key: "led",      name: "LED lighting retrofit",        pools: [["elec","lighting"]],
-    frac: 0.60, capexRate: 0.85, life: 12, maintRate: 0.000 },
-  { key: "controls", name: "Building controls / BMS",      pools: [["elec","cooling"],["gas","heating"]],
-    frac: 0.08, capexRate: 0.50, life: 12, maintRate: 0.025 },
-  { key: "vsd",      name: "Motors & variable speed drives", pools: [["elec","motors"]],
-    frac: 0.15, capexRate: 0.60, life: 15, maintRate: 0.010 },
-  { key: "air",      name: "Compressed air optimisation",  pools: [["elec","air"]],
-    frac: 0.20, capexRate: 0.40, life: 12, maintRate: 0.020 },
-  { key: "refrig",   name: "Refrigeration upgrade",        pools: [["elec","refrig"]],
-    frac: 0.15, capexRate: 0.70, life: 12, maintRate: 0.015 },
-  { key: "voltage",  name: "Voltage optimisation",         pools: [["elec","*"]],
-    frac: 0.03, capexRate: 0.45, life: 15, maintRate: 0.005 },
-  { key: "fabric",   name: "Fabric & insulation",          pools: [["gas","heating"]],
-    frac: 0.12, capexRate: 1.80, life: 30, maintRate: 0.000 },
-  { key: "hp",       name: "Heat pumps",                   special: "hp", life: 18, maintRate: 0.020 },
-  { key: "solar",    name: "Solar PV",                     special: "solar", life: 25, maintRate: 0.010,
+  { key: "lighting", name: "Lighting upgrade (LED and controls)", bees: "Lighting", pools: [['elec','lighting']],
+    frac: { retail: 0.472, office: 0.565, hospitality: 0.580, industrial: 0.321, storage: 0.448, health: 0.543, education: 0.497, leisure: 0.545 },
+    capexRate: 0.403, life: 12, maintRate: 0.010 },
+  { key: "fabric", name: "Building fabric", bees: "Building fabric", pools: [['elec','heating'],['gas','heating']],
+    frac: { retail: 0.103, office: 0.135, hospitality: 0.170, industrial: 0.128, storage: 0.105, health: 0.125, education: 0.117, leisure: 0.124 },
+    capexRate: 0.770, life: 30, maintRate: 0.000 },
+  { key: "heatplant", name: "Space heating plant", bees: "Space heating", pools: [['elec','heating'],['gas','heating']],
+    frac: { retail: 0.119, office: 0.169, hospitality: 0.164, industrial: 0.098, storage: 0.106, health: 0.143, education: 0.165, leisure: 0.175 },
+    capexRate: 0.403, life: 20, maintRate: 0.020 },
+  { key: "cooling", name: "Air conditioning and cooling", bees: "Air conditioning and cooling", pools: [['elec','cooling'],['gas','cooling']],
+    frac: { retail: 0.232, office: 0.250, hospitality: 0.250, industrial: 0.213, storage: 0.133, health: 0.311, education: 0.210, leisure: 0.226 },
+    capexRate: 1.054, life: 15, maintRate: 0.025 },
+  { key: "ventilation", name: "Ventilation and fan drives", bees: "Ventilation", pools: [['elec','fans']],
+    frac: { retail: 0.570, office: 0.514, hospitality: 0.492, industrial: 0.603, storage: 0.520, health: 0.571, education: 0.467, leisure: 0.465 },
+    capexRate: 0.970, life: 15, maintRate: 0.015 },
+  { key: "coldstore", name: "Cooled storage and refrigeration", bees: "Cooled storage", pools: [['elec','coldstore']],
+    frac: { retail: 0.161, office: 0.199, hospitality: 0.407, industrial: 0.199, storage: 0.151, health: 0.199, education: 0.199, leisure: 0.286 },
+    capexRate: 0.558, life: 12, maintRate: 0.020 },
+  { key: "hotwater", name: "Hot water", bees: "Hot water", pools: [['elec','hotwater'],['gas','hotwater']],
+    frac: { retail: 0.147, office: 0.177, hospitality: 0.085, industrial: 0.210, storage: 0.179, health: 0.180, education: 0.274, leisure: 0.267 },
+    capexRate: 0.327, life: 15, maintRate: 0.015 },
+  { key: "appliances", name: "Small appliances and ICT", bees: "Small appliances", pools: [['elec','ict'],['elec','smallpower']],
+    frac: { retail: 0.113, office: 0.114, hospitality: 0.103, industrial: 0.037, storage: 0.015, health: 0.053, education: 0.057, leisure: 0.103 },
+    capexRate: 1.494, life: 8, maintRate: 0.000 },
+  { key: "distribution", name: "Services distribution (pumps, pipework)", bees: "Building services distribution systems", pools: [['elec','other'],['gas','other']],
+    frac: { retail: 0.043, office: 0.189, hospitality: 0.016, industrial: 0.500, storage: 0.080, health: 0.025, education: 0.061, leisure: 0.007 },
+    capexRate: 1.724, life: 20, maintRate: 0.010 },
+  { key: "compressed", name: "Compressed air and process", pools: [['elec','process']], source: null,
+    frac: { retail: 0.20, office: 0.20, hospitality: 0.20, industrial: 0.20, storage: 0.20, health: 0.20, education: 0.20, leisure: 0.20 }, capexRate: 0.60, life: 12, maintRate: 0.020 },
+  { key: "bms", name: "Building instrumentation and control", bees: "Building instrumentation and control", pools: "ALL",
+    frac: { retail: 0.046, office: 0.052, hospitality: 0.050, industrial: 0.098, storage: 0.083, health: 0.082, education: 0.078, leisure: 0.072 },
+    capexRate: 0.219, life: 12, maintRate: 0.025 },
+  { key: "carbonmgmt", name: "Carbon and energy management", bees: "Carbon and Energy Management", pools: "ALL",
+    frac: { retail: 0.050, office: 0.070, hospitality: 0.043, industrial: 0.095, storage: 0.069, health: 0.111, education: 0.113, leisure: 0.080 },
+    capexRate: 0.128, life: 5, maintRate: 0.050 },
+  { key: "hp",    name: "Heat pumps (gas to electric)", special: "hp",    life: 18, maintRate: 0.020 },
+  { key: "solar", name: "Solar PV",                      special: "solar", life: 25, maintRate: 0.010,
     midlife: { year: 12, share: 0.15 } }
 ];
 
-var DEFAULT_ON = { led: true, controls: true, vsd: false, air: false, refrig: false,
-                   voltage: false, fabric: false, hp: false, solar: true };
+var DEFAULT_ON = { lighting: true, fabric: false, heatplant: false, cooling: false,
+                   ventilation: false, coldstore: false, hotwater: false, appliances: false,
+                   distribution: false, compressed: false, bms: true, carbonmgmt: false,
+                   hp: false, solar: true };
 
 var STATE = {
-  spend: 480000, region: "midlands", sector: "office", elecShare: 72, area: 4500,
+  spend: 480000, region: "midlands", sector: "office", elecShare: 68.2, area: 4500,
   discount: 12, inflation: 3, horizon: 15, exitYear: 5, multiple: 8,
   tariffAuto: true, mounting: "flat",
   elecPrice: 24.91, gasPrice: 4.44,
@@ -534,9 +582,29 @@ var STATE = {
   endUse: null,
   grants: [{ name: "", amount: 0 }]
 };
-MEASURES.forEach(function (m) {
-  STATE.coeff[m.key] = { frac: m.frac === undefined ? null : m.frac * 100, capexRate: m.capexRate === undefined ? null : m.capexRate };
-});
+/* Savings fractions depend on the sector, so coefficient overrides start empty
+   and fall back to the BEES figure for whichever sector is selected. */
+function measureFrac(m, sectorKey) {
+  if (!m.frac) return 0;
+  var v = m.frac[sectorKey];
+  return (typeof v === "number") ? v : 0;
+}
+function effFrac(m, sectorKey) {
+  var c = STATE.coeff[m.key];
+  if (c && typeof c.frac === "number") return c.frac / 100;
+  return measureFrac(m, sectorKey);
+}
+function effCapexRate(m) {
+  var c = STATE.coeff[m.key];
+  if (c && typeof c.capexRate === "number") return c.capexRate;
+  return m.capexRate;
+}
+function poolLabel(m) {
+  if (m.pools === "ALL") return "all remaining site energy";
+  return m.pools.map(function (pr) { return END_USE_LABELS[pr[1]].toLowerCase(); })
+    .filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" and ");
+}
+MEASURES.forEach(function (m) { STATE.coeff[m.key] = { frac: null, capexRate: null }; });
 
 function cloneSplit(sectorKey) {
   var s = SECTORS[sectorKey];
@@ -662,9 +730,10 @@ function compute() {
       detail = "SCOP " + S.scop.toFixed(1) + " · " + Math.round(heatDemand).toLocaleString("en-GB") + " kWh heat, " +
                Math.round(elecIn).toLocaleString("en-GB") + " kWh electricity in";
     } else {
-      var frac = (c.frac === null || c.frac === undefined ? m.frac * 100 : Number(c.frac)) / 100;
-      m.pools.forEach(function (p) {
-        var fuel = p[0], use = p[1];
+      var frac = effFrac(m, S.sector);
+      var targets = (m.pools === "ALL") ? [["elec", "*"], ["gas", "*"]] : m.pools;
+      targets.forEach(function (pr) {
+        var fuel = pr[0], use = pr[1];
         if (use === "*") {
           for (var kk in pool[fuel]) {
             var cut = pool[fuel][kk] * frac;
@@ -677,11 +746,9 @@ function compute() {
           if (fuel === "elec") elecSaved += cut2; else gasSaved += cut2;
         }
       });
-      var rate = (c.capexRate === null || c.capexRate === undefined) ? m.capexRate : Number(c.capexRate);
-      capex = (elecSaved + gasSaved) * rate;
-      detail = (frac * 100).toFixed(0) + "% of " + m.pools.map(function (p) {
-        return p[1] === "*" ? "all electricity" : END_USE_LABELS[p[1]].toLowerCase();
-      }).join(" and ");
+      capex = (elecSaved + gasSaved) * effCapexRate(m);
+      detail = (frac * 100).toFixed(0) + "% of " + poolLabel(m) +
+               (m.bees ? " · BEES" : " · not in BEES");
     }
 
     var saving = elecSaved * ep + gasSaved * gp + (m._exportCash || 0);
@@ -927,6 +994,10 @@ function render() {
           (S.elecPrice / S.gasPrice * (S.boilerEff / 100)).toFixed(1) + " just to break even on fuel cost." : "")]);
     if (r.life < res.H)
       flags.push(["warn", "~", r.name + " has a " + r.life + "-year life inside a " + res.H + "-year horizon, so the model buys it again at full cost in year " + (r.life + 1) + "."]);
+    if (r.irr !== null && r.irr > 0.5)
+      flags.push(["warn", "!", r.name + " returns " + pct(r.irr, 0) + " on BEES coefficients. Returns that high usually mean the site is further along than the 2014-15 survey baseline assumes, or that the national average capex understates what this site would be quoted. Get a price before believing it."]);
+    if (r.key === "lighting")
+      flags.push(["warn", "i", "BEES measured lighting headroom in 2014-15, before most LED conversion. If this site has already relit, cut the saving to the share of fittings still to do."]);
   });
   if (res.grantTotal > res.grantApplied + 1)
     flags.push(["warn", "~", "Grant entered (" + moneyK(res.grantTotal) + ") exceeds gross capex; only " + moneyK(res.grantApplied) + " applied."]);
@@ -1018,8 +1089,8 @@ function buildMeasures() {
   document.getElementById("measureList").innerHTML = MEASURES.map(function (m) {
     var sub = m.special === "solar" ? "sized in assumptions · " + m.life + " yr life"
             : m.special === "hp" ? "replaces gas heating · " + m.life + " yr life"
-            : (m.frac * 100).toFixed(0) + "% of " + m.pools.map(function (p) {
-                return p[1] === "*" ? "all electricity" : END_USE_LABELS[p[1]].toLowerCase(); }).join(" + ") + " · " + m.life + " yr";
+            : (effFrac(m, STATE.sector) * 100).toFixed(0) + "% of " + poolLabel(m) +
+              " · " + m.life + " yr" + (m.bees ? "" : " · unsourced");
     return '<div class="measure"><input type="checkbox" id="m_' + m.key + '" data-mk="' + m.key + '"' +
       (STATE.on[m.key] ? " checked" : "") + '><label for="m_' + m.key + '"><div class="mname">' + m.name +
       '</div><div class="mmeta">' + sub + '</div></label></div>';
@@ -1031,10 +1102,15 @@ function buildMeasures() {
 
 function buildCoeffs() {
   document.getElementById("coeffList").innerHTML = MEASURES.filter(function (m) { return !m.special; }).map(function (m) {
-    return '<div class="inline2"><label class="field"><span class="lab">' + m.name.split(" ")[0] +
-      ' saving <span class="hint">%</span></span><input type="number" data-coeff="' + m.key + '" data-f="frac" min="0" max="100" step="1" value="' +
-      (m.frac * 100) + '"></label><label class="field"><span class="lab">Capex <span class="hint">&pound;/kWh·yr</span></span>' +
-      '<input type="number" data-coeff="' + m.key + '" data-f="capexRate" min="0" step="0.05" value="' + m.capexRate + '"></label></div>';
+    return '<div class="mmeta" style="margin:9px 0 2px">' + m.name +
+      (m.bees ? '<span class="srcpill">BEES</span>'
+              : '<span class="srcpill" style="background:none;color:var(--ink-faint)">no source</span>') +
+      '</div><div class="inline2"><label class="field"><span class="lab">Saving <span class="hint">% of end use</span></span>' +
+      '<input type="number" data-coeff="' + m.key + '" data-f="frac" min="0" max="100" step="0.5" value="' +
+      (effFrac(m, STATE.sector) * 100).toFixed(1) + '"></label>' +
+      '<label class="field"><span class="lab">Capex <span class="hint">&pound;/kWh·yr</span></span>' +
+      '<input type="number" data-coeff="' + m.key + '" data-f="capexRate" min="0" step="0.01" value="' +
+      effCapexRate(m).toFixed(3) + '"></label></div>';
   }).join("");
   document.querySelectorAll('[data-coeff]').forEach(function (el) {
     el.addEventListener("input", function () {
@@ -1098,7 +1174,8 @@ function wire() {
     STATE.endUse = cloneSplit(STATE.sector);
     STATE.elecShare = SECTORS[STATE.sector].elecShare;
     document.getElementById("elecShare").value = STATE.elecShare;
-    buildEndUse(); render();
+    MEASURES.forEach(function (m) { STATE.coeff[m.key] = { frac: null, capexRate: null }; });
+    buildEndUse(); buildCoeffs(); buildMeasures(); render();
   });
   document.getElementById("addGrant").addEventListener("click", function () {
     STATE.grants.push({ name: "", amount: 0 }); buildGrants();
