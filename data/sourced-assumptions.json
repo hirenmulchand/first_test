@@ -316,14 +316,24 @@
         "source": "Salix PSDS Phase 4 Appendix 1, 'Variable speed drives'",
         "mapped": true,
         "note": "NOT a compressed air figure. Salix has no compressed air row, and neither EIA, DOE Scout nor the Danish Energy Agency's industrial catalogue covers compressed air systems. A variable speed drive on the compressor is what a compressed air efficiency project usually amounts to, so the VSD persistence factor stands in. Treat it as a mapping, not a measurement."
+      },
+      "carbonmgmt": {
+        "years": 7,
+        "source": "DNV GL, 'Industrial O&M Persistence Study - Program Years 2010-17', for Energy Trust of Oregon, April 2020",
+        "url": "https://www.energytrust.org/wp-content/uploads/2020/04/DNVGL_2019_Persistence_Study_Report_FINAL-w-SR.pdf",
+        "index": "https://semhub.com/assets/resources/NW_SEM_Collaborative_MV_WG_Measure_Life_Doc_2020.pdf",
+        "licence": "Published openly by Energy Trust of Oregon",
+        "quantity": "Measure life, defined as effective useful life: the median number of years the activities are still in place and functioning.",
+        "method": "Kaplan-Meier survival analysis of 252 O&M and strategic energy management activities across 75 participants, engagements completed 2010-2017, established by customer interview. Sensitivity runs gave five to seven years depending on approach; Kaplan-Meier, the evaluator's preferred method, gave seven. No statistically significant difference between standalone O&M, first-year SEM and continuous SEM.",
+        "replaces": "A 5-year placeholder. It also replaced, at Energy Trust, a 3-year figure that rested on a 2017 literature review which the study says revealed 'a dearth of research on the lifetime of O&M activities'.",
+        "caveat": "US industrial sites, one programme. This is programme persistence rather than equipment life, which is the right quantity here: energy management is a management programme, not an asset, so its 'life' is how long savings hold before the work must be done again. The 2017 literature review's three years remains the general commercial O&M figure."
       }
     },
-    "not_listed_by_salix": [
-      "carbonmgmt"
-    ],
+    "not_listed_by_salix": [],
     "caveat": "Persistence factors are scheme appraisal conventions for public sector grant assessment, not measured equipment survival. They are applied here to private sector assets.",
     "replaces": "Unsourced placeholder lives for ten of the fourteen measures.",
-    "searched_for_the_rest": "EIA buildings equipment report (no compressed air, no ICT), DOE Scout (buildings only, no compressed air), Danish Energy Agency industrial catalogue (turned out to cover process heat - heat pumps and boilers - not compressed air systems), Salix (no compressed air row)."
+    "searched_for_the_rest": "EIA buildings equipment report (no compressed air, no ICT), DOE Scout (buildings only, no compressed air), Danish Energy Agency industrial catalogue (turned out to cover process heat - heat pumps and boilers - not compressed air systems), Salix (no compressed air row).",
+    "all_measures_sourced": true
   },
   "maintenance": {
     "principle": "The model needs the CHANGE in maintenance a measure causes, not the absolute cost of running the equipment. A site replacing an old chiller was already maintaining a chiller.",
@@ -400,6 +410,13 @@
       "was": "Recorded here and in the page that BEES sums its measure types without netting interactions, so this model re-sequenced them against a declining pool.",
       "now": "The BEES Technical Annex states measures were installed in sequence ranked by IRR with dependence and exclusivity applied, so each published saving is already net. Re-sequencing discounted the same interaction twice. Fractions are now taken against the baseline end use; the pool is still drawn down for heat pumps and solar, and a measure is capped with a warning where it asks for more than remains.",
       "effect": "Raises modelled savings. The default Offices case moved from about 30% to 37% portfolio IRR."
+    },
+    {
+      "date": "2027-01-01",
+      "what": "End-of-horizon replacement",
+      "found": "Lengthening energy management's life from 5 to 7 years slightly LOWERED portfolio IRR in the industrial all-measures case (-5.1% to -5.3%), which is the wrong direction.",
+      "diagnosis": "Not a bug. The cash flow has a single sign change and a unique IRR. With a 7-year life the rebuys land in years 8 and 15; a replacement charged in the final year of a 15-year horizon earns almost nothing back, and the model credits no residual value for the unused life. In isolation the measure behaves monotonically: IRR 70.4% at 3 years, 77.9% at 5, 79.7% at 7, 80.4% at 15.",
+      "action": "Added a per-measure flag when the last replacement lands in the final two years of the horizon, telling the reader a longer life can read worse there and to lengthen the horizon to see it fairly."
     }
   ]
 }

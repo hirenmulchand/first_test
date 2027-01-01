@@ -86,6 +86,22 @@ now share one lineage rather than being bolted together from unrelated studies.
 | Cooled storage | 10 | [EIA Appendix C](https://www.eia.gov/analysis/studies/buildings/equipcosts/pdf/appendix-c.pdf), walk-in refrigeration **compressor** life (the insulated box lasts 12) |
 | Small appliances & ICT | 9 | [Nubbe et al., LBNL 2020](https://eta-publications.lbl.gov/sites/default/files/geb_technologies_data_report_final_v5_clean_ag_0.pdf) p.88, via [DOE Scout](https://github.com/trynthink/scout) "office equipment" |
 | Compressed air | 10.26 | Salix "Variable speed drives" — **a mapping, not a measurement** |
+| Energy management | 7 | [DNV GL for Energy Trust of Oregon, 2020](https://www.energytrust.org/wp-content/uploads/2020/04/DNVGL_2019_Persistence_Study_Report_FINAL-w-SR.pdf) — median measure life by survival analysis |
+
+Energy management is not an asset, so what it needs is a **persistence** figure:
+how long the savings hold before the work must be done again. That is the same
+quantity Salix's persistence factor measures, and DNV GL measured it directly —
+a Kaplan-Meier survival analysis of 252 O&M and strategic energy management
+activities across 75 participants, engagements completed 2010–17, retention
+established by customer interview. Median seven years; sensitivity runs gave five
+to seven depending on method; no significant difference between standalone O&M,
+first-year SEM and continuous SEM.
+
+It replaced an assumed three years, and the study is blunt about why that number
+had stood: the earlier literature review "revealed a dearth of research on the
+lifetime of O&M activities". US industrial sites and one programme, so treat the
+transfer to a UK commercial site with care; the 2017 review's three years remains
+the general commercial figure.
 
 Cooled storage is corroborated rather than just picked: DOE's Scout model reads
 the same EIA table and records that it takes "average compressor life where
@@ -101,8 +117,7 @@ variable speed drive on the compressor is what such a project usually amounts to
 so the VSD persistence factor stands in for it. Its saving is unsourced too.
 
 BEMS at 8.42 years is the one that bites: shorter than the 12 assumed before, and
-short enough that a 15-year appraisal now rebuys it. Salix lists nothing for energy management, which is a
-service rather than an asset; that one keeps a placeholder life.
+short enough that a 15-year appraisal now rebuys it. Every measure now has a sourced life.
 
 **Caveat.** These are scheme appraisal conventions for assessing public sector grant
 applications, not measured equipment survival, and they are applied here to private
@@ -172,7 +187,6 @@ cost and saving side by side in table 4.4. What remains:
   outright that its model counts energy benefits only and that reduced maintenance
   costs are "not considered", so it cannot help here; UK figures live in commercial
   databases (BSRIA, CIBSE Guide M, SPONS).
-- The life of energy management, a service rather than an asset.
 - The compressed air / process measure, absent from BEES entirely.
 - Solar £/kWp above 50 kW, and heat pump capex.
 - Heat pumps as a fuel switch: BEES predates them as a mainstream measure, so its
@@ -201,3 +215,21 @@ to 37% portfolio IRR as a result.
 
 **BEES format.** An earlier version of this file said BEES was PDF-only and needed
 table extraction. It publishes Excel tables.
+
+## A wrinkle the energy management life exposed
+
+Lengthening that life from 5 to 7 years slightly **lowered** portfolio IRR in the
+industrial all-measures case, from -5.1% to -5.3%. That is the wrong direction, so
+it was worth chasing down. It is not a bug: the cash flow has a single sign change
+and a unique IRR, and in isolation the measure behaves monotonically (IRR 70.4% at
+a 3-year life, 77.9% at 5, 79.7% at 7, 80.4% at 15).
+
+The cause is the horizon. With a 7-year life the rebuys land in years 8 and 15, and
+a replacement charged in the final year of a 15-year appraisal earns almost nothing
+back, because the model credits no residual value for the life left in the asset. A
+measure whose life divides the horizon badly is penalised.
+
+The page now flags this per measure whenever the last replacement falls in the final
+two years, and says to lengthen the horizon to see the measure fairly. The deeper
+fix would be a terminal value credit for unused asset life, which the model does not
+have.

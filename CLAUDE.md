@@ -53,6 +53,9 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
     makes), `appliances` 9 yr (LBNL 2020 via Scout's "office equipment"), and
     `compressed` 10.26 yr, which is Salix's variable speed drive factor standing in
     because nothing covers compressed air — a mapping, and labelled so in the UI.
+    `carbonmgmt` 7 yr is a *persistence* figure, not an equipment life: DNV GL's
+    Kaplan-Meier survival analysis of 252 energy management activities for Energy
+    Trust of Oregon (2020). Every measure now has a sourced life.
     Solar maintenance is NREL ATB 2025, held as a ratio of O&M to capex so no
     exchange rate enters the model. Other `maintRate` values carry a `maintSrc`
     saying where they came from: `eia` is a **sourced zero** — EIA's buildings
@@ -64,9 +67,8 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
     insulation and pipework. **Do not "fix" a zero `maintRate` that has a
     `maintSrc`** — it is a finding, not a gap.
   - *Placeholders*: `maintRate` for `bms`, `carbonmgmt` and `compressed`, which have
-    no `maintSrc` and which EIA does not cover; the life of `carbonmgmt`, a service
-    rather than an asset; the `compressed` measure's saving; solar `£/kWp`; heat
-    pump capex. A measure with no `bees` property has an unsourced saving, and one
+    no `maintSrc` and which EIA does not cover; the `compressed` measure's saving;
+    solar `£/kWp`; heat pump capex. A measure with no `bees` property has an unsourced saving, and one
     with neither `salix` nor `lifeSrc` an unsourced life; the UI marks both.
   The BEES data block in `index.html` is **generated**, not hand-written: edit
   `data/extract_bees.py` and `data/derive_bees.py` and regenerate rather than
@@ -92,6 +94,14 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
   their eligibility caveats as reference text only; the model applies nothing the
   user has not typed in. Do not add automatic grant eligibility logic without real
   scheme data.
+- **No residual value.** When an asset's life ends inside the horizon the model
+  rebuys at full cost and credits nothing for the life left over at the end. A
+  measure whose life divides the horizon badly is therefore penalised, and a
+  *longer* life can read worse than a shorter one — lengthening `carbonmgmt` from
+  5 to 7 years moved the industrial all-measures IRR from −5.1% to −5.3%, because
+  the rebuy moved into year 15. `render()` flags this per measure when the last
+  replacement lands in the final two years. Do not treat that as a bug to patch by
+  clamping; the honest fix is a terminal value credit, which the model lacks.
 - The model is **pre-tax** throughout — no capital allowances, no financing cost.
 - Heat pumps are allowed to produce a **negative** saving when the electricity-to-gas
   price ratio is wide. That is a real result; do not clamp it to zero.
