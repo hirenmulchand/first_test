@@ -309,6 +309,52 @@
     "replaces": "Unsourced placeholder lives for ten of the fourteen measures."
   },
   "maintenance": {
+    "principle": "The model needs the CHANGE in maintenance a measure causes, not the absolute cost of running the equipment. A site replacing an old chiller was already maintaining a chiller.",
+    "efficiency_upgrades": {
+      "source": "EIA, 'Updated Buildings Sector Appliance and Equipment Costs and Efficiencies', Appendix A (heating, cooling, water heating) and Appendix C (lighting, ventilation, refrigeration), prepared by Guidehouse and Leidos",
+      "url": "https://www.eia.gov/analysis/studies/buildings/equipcosts/",
+      "published": "2022-10 (Appendix C), 2023-03 (Appendix A)",
+      "licence": "Public domain (US Government work)",
+      "value": 0.0,
+      "finding": "Annual maintenance cost is held constant across efficiency levels in every commercial table checked, while installed cost rises. A like-for-like efficiency upgrade therefore carries no incremental maintenance. This is a sourced zero, not an omission.",
+      "evidence": {
+        "centrifugal_and_screw_chillers": "$3/kBtu/h per year, flat across all efficiency levels and years 2012-2050",
+        "gas_fired_boilers": "$2,100/yr at 800 kBtu/h; $2,140 for condensing, against installed cost rising $30,470 to $55,230",
+        "rooftop_heat_pumps": "$380/yr at 90 kBtu/h, flat, against installed cost rising $12,900 to $18,860",
+        "air_handling_units": "$1,054/yr identical for constant and variable air volume, though VAV adds a VFD, ten VAV boxes and controllers and costs about 50% more to install",
+        "walk_in_refrigeration": "$740/yr flat, against installed cost $20,100 to $27,694",
+        "water_heaters": "the one exception, and small: $320 to $330 going from 80% to 99% thermal efficiency"
+      },
+      "applies_to": [
+        "heatplant",
+        "cooling",
+        "ventilation",
+        "coldstore",
+        "hotwater"
+      ],
+      "caveat": "EIA compares one piece of equipment against another of the same kind. The zero is right for a like-for-like swap and too generous where a BEES measure type quietly adds plant that was not there before - heat recovery under space heating, variable speed drives under ventilation - since that plant does need servicing."
+    },
+    "lighting": {
+      "value": 0.0,
+      "reason": "EIA defines lighting maintenance as the cost of replacing lamps, a function of lamp life, lamp price and operating hours. This model already charges lamp replacement as capex at end of asset life, so counting it again here would double-count.",
+      "note": "A fluorescent-to-LED maintenance saving could not be extracted cleanly: EIA's lamp tables assume different annual operating hours (2,920 h/y for T8 against 3,541 for LED replacement lamps), so the per-lumen figures are not comparable across tables."
+    },
+    "passive": {
+      "value": 0.0,
+      "applies_to": [
+        "fabric",
+        "distribution"
+      ],
+      "reason": "Insulation and pipework have no moving parts."
+    },
+    "fuel_switch_heat_pumps": {
+      "source": "EIA, as above, Appendix A",
+      "value": 0.0112,
+      "units": "fraction of heat pump capex per year",
+      "derivation": "Commercial rooftop heat pump $380/yr at 90 kBtu/h = $4.22/kBtu/h. Commercial gas-fired boiler $2,100/yr at 800 kBtu/h = $2.63/kBtu/h. Incremental $1.59/kBtu/h against a heat pump installed cost of $143/kBtu/h ($12,900 / 90), so 1.12% a year.",
+      "note": "Unlike an efficiency upgrade, a fuel switch does change maintenance, because the plant being maintained is of a different kind.",
+      "replaces": "A 2.0% placeholder."
+    },
     "solar": {
       "source": "NREL Annual Technology Baseline 2025 v2.0.0, Commercial PV (rooftop), Moderate case",
       "url": "https://oedi-data-lake.s3.amazonaws.com/ATB/electricity/csv/2025/v2.0.0/ATBe.csv",
@@ -320,10 +366,14 @@
       "caveat": "US cost basis. The ratio is assumed to transfer to the UK; the absolute dollar figures are not used.",
       "replaces": "A 1.0% placeholder, which it very nearly confirms."
     },
-    "all_other_measures": {
-      "status": "unsourced",
-      "searched": "BEES (excludes maintenance from its abatement model), Salix PSDS guidance, NREL ATB (generation only), ESOS audit analysis.",
-      "note": "No open dataset was found covering incremental O&M for UK commercial energy efficiency measures. UK maintenance costs sit in commercial databases (BSRIA, CIBSE Guide M, SPONS). The rates in MEASURES remain placeholders and are marked as such in the page."
+    "still_unsourced": {
+      "measures": [
+        "bms",
+        "carbonmgmt",
+        "compressed"
+      ],
+      "reason": "EIA covers no building management system, energy management service or compressed air equipment. A controls contract is a genuinely new recurring cost rather than a like-for-like swap, so zero would be wrong. These keep placeholder rates and are marked 'unsourced upkeep' in the measure list.",
+      "searched": "BEES (states explicitly that its model counts energy benefits only and that reduced maintenance costs are 'not considered'), Salix PSDS guidance, NREL ATB (generation only), EIA buildings equipment report."
     }
   },
   "corrections": [

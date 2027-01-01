@@ -97,17 +97,61 @@ exchange rate enters the model — only the US cost *structure* is borrowed, not
 dollar values. It nearly confirms the 1.0% placeholder it replaces. Upstream:
 Ramasamy et al., NREL, [doi:10.2172/2005540](https://doi.org/10.2172/2005540).
 
+## Maintenance — EIA buildings equipment report
+
+[**Updated Buildings Sector Appliance and Equipment Costs and Efficiencies**](https://www.eia.gov/analysis/studies/buildings/equipcosts/),
+Guidehouse and Leidos for the US EIA — Appendix A (heating, cooling, water
+heating) and Appendix C (lighting, ventilation, refrigeration). Public domain.
+
+The model needs the **change** in maintenance a measure causes, not the cost of
+running the equipment: a site replacing an old chiller was already maintaining a
+chiller. EIA answers that directly, because it publishes maintenance alongside
+installed cost at several efficiency levels — and **maintenance does not move
+with efficiency** in any commercial table checked:
+
+| Equipment | Annual maintenance | Installed cost over the same range |
+|---|---|---|
+| Centrifugal and screw chillers | $3/kBtu/h, flat | $73 → $98/kBtu/h |
+| Gas-fired boilers | $2,100/yr ($2,140 condensing) | $30,470 → $55,230 |
+| Rooftop heat pumps | $380/yr, flat | $12,900 → $18,860 |
+| Air handling units | **$1,054/yr, constant or variable air volume** | $83,083 → $124,995 |
+| Walk-in refrigeration | $740/yr, flat | $20,100 → $27,694 |
+| Water heaters | $320 → $330 (the one exception) | $8,410 → $8,710 |
+
+The air handling unit row is the clearest: VAV adds a variable frequency drive,
+ten VAV boxes and ten controllers, costs about 50% more to install, and carries
+*identical* maintenance. So a like-for-like efficiency upgrade is charged **no**
+incremental upkeep. That is a sourced zero, not an omission.
+
+**Fuel switching is different.** A rooftop heat pump costs $4.22/kBtu/h a year
+against a gas boiler's $2.63 — different kit, different servicing. The
+difference, $1.59 on an installed cost of $143/kBtu/h, is **1.12% of heat pump
+capex a year**, replacing a 2.0% placeholder.
+
+**Lighting is set to zero for a different reason.** EIA defines lighting
+maintenance as lamp replacement, which this model already charges as capex at end
+of asset life; counting it here too would double-count. A fluorescent-to-LED
+maintenance *saving* could not be extracted cleanly, because EIA's lamp tables
+assume different operating hours (2,920 h/y for T8, 3,541 for LED replacement
+lamps), so the per-lumen figures are not comparable across tables.
+
+**Where the zero is too generous.** EIA compares one piece of kit against another
+of the same kind. Where a BEES measure type quietly adds plant that was not there
+before — heat recovery under space heating, VSDs under ventilation — that plant
+does need servicing, and the model will not charge for it.
+
 ## Still unsourced
 
 BEES closed the capex gap this file previously called unclosable, by publishing
 cost and saving side by side in table 4.4. What remains:
 
-- **Maintenance for everything except solar.** No open dataset was found covering
-  incremental O&M for UK commercial energy measures. BEES excludes maintenance from
-  its abatement model, Salix does not cost it, and the ATB covers generation only.
-  UK figures live in commercial databases (BSRIA, CIBSE Guide M, SPONS). Those rates
-  stay placeholders, and since they are small against savings they flatter IRR
-  slightly if set too low.
+- **Upkeep for building controls, energy management and compressed air.** EIA covers
+  none of the three, and a controls contract is a genuinely new recurring cost rather
+  than a like-for-like swap, so the sourced zero would be wrong for them. They keep
+  placeholder rates and are marked "unsourced upkeep" in the measure list. BEES states
+  outright that its model counts energy benefits only and that reduced maintenance
+  costs are "not considered", so it cannot help here; UK figures live in commercial
+  databases (BSRIA, CIBSE Guide M, SPONS).
 - Lives for cooled storage, small appliances, compressed air and energy management.
 - The compressed air / process measure, absent from BEES entirely.
 - Solar £/kWp above 50 kW, and heat pump capex.

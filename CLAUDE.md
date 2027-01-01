@@ -49,8 +49,17 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
     Asset lives are Salix PSDS Phase 4 persistence factors (the `salix` property
     names the row taken), which is the same source BEES used for its own lifetimes.
     Solar maintenance is NREL ATB 2025, held as a ratio of O&M to capex so no
-    exchange rate enters the model.
-  - *Placeholders*: every `maintRate` except solar's; the lives of `coldstore`,
+    exchange rate enters the model. Other `maintRate` values carry a `maintSrc`
+    saying where they came from: `eia` is a **sourced zero** — EIA's buildings
+    equipment report holds maintenance constant across efficiency levels in every
+    commercial table, so a like-for-like upgrade adds none; `eia-lamp` is lighting,
+    zero because EIA counts lamp replacement as maintenance and this model already
+    charges it as end-of-life capex; `eia-delta` is the heat pump, 1.12%, the
+    genuine difference between heat pump and gas boiler servicing; `passive` is
+    insulation and pipework. **Do not "fix" a zero `maintRate` that has a
+    `maintSrc`** — it is a finding, not a gap.
+  - *Placeholders*: `maintRate` for `bms`, `carbonmgmt` and `compressed`, which have
+    no `maintSrc` and which EIA does not cover; the lives of `coldstore`,
     `appliances`, `compressed` and `carbonmgmt`; the `compressed` measure itself;
     solar `£/kWp`; heat pump capex. A measure with no `bees` property has an
     unsourced saving and one with no `salix` property an unsourced life; the UI
