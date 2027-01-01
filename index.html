@@ -401,9 +401,9 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
 </div>
 
 <footer class="foot">
-  <p><strong>Sourced.</strong> End-use load splits, measure savings and measure capex all come from the <strong>Building Energy Efficiency Survey (BEES)</strong>, DECC/DESNZ, 2014-15, England and Wales: table B.3 for the split of each sector's energy across end uses, table 4.5 for technical abatement potential by measure and sector, and table 4.4 for the capital cost of each measure type against the energy it saves, which gives the &pound; per annual kWh saved used here. Tariffs are DESNZ Quarterly Energy Prices table 3.4.2, 2026 Q3 provisional, including the Climate Change Levy, picked by the site's own consumption band (Open Government Licence v3.0). Solar yields are PVGIS 5.3 from the EU Commission's Joint Research Centre, queried per region at optimal tilt and derated for the mounting you choose. The 2.8 heat pump SCOP is the median measured SPF from the Electrification of Heat demonstration project, which monitored domestic retrofits rather than commercial plant. Asset lives are the persistence factors in Appendix 1 of Salix Finance's Public Sector Decarbonisation Scheme Phase 4 guidance &mdash; the lifetime of a technology averaged to allow for degradation, derived by the Carbon Trust, and the same source BEES used for its own lifetimes. Solar maintenance is NREL's Annual Technology Baseline 2025 for commercial rooftop PV, taken as the ratio of fixed O&amp;M to capex (1.03% a year) so that no exchange rate enters the model. The remaining maintenance comes from EIA's <em>Updated Buildings Sector Appliance and Equipment Costs and Efficiencies</em>, which holds annual maintenance constant across efficiency levels in every commercial table &mdash; chillers, boilers, heat pumps, air handling units and walk-in refrigeration alike &mdash; so a like-for-like efficiency upgrade is charged <em>no</em> incremental upkeep. That is a sourced zero rather than an omission. A fuel switch is different: EIA puts a rooftop heat pump at $4.22 per kBtu/h a year against a gas boiler's $2.63, so heat pumps carry the difference, 1.12% of their capex a year.</p>
+  <p><strong>Sourced.</strong> End-use load splits, measure savings and measure capex all come from the <strong>Building Energy Efficiency Survey (BEES)</strong>, DECC/DESNZ, 2014-15, England and Wales: table B.3 for the split of each sector's energy across end uses, table 4.5 for technical abatement potential by measure and sector, and table 4.4 for the capital cost of each measure type against the energy it saves, which gives the &pound; per annual kWh saved used here. Tariffs are DESNZ Quarterly Energy Prices table 3.4.2, 2026 Q3 provisional, including the Climate Change Levy, picked by the site's own consumption band (Open Government Licence v3.0). Solar yields are PVGIS 5.3 from the EU Commission's Joint Research Centre, queried per region at optimal tilt and derated for the mounting you choose. The 2.8 heat pump SCOP is the median measured SPF from the Electrification of Heat demonstration project, which monitored domestic retrofits rather than commercial plant. Asset lives are the persistence factors in Appendix 1 of Salix Finance's Public Sector Decarbonisation Scheme Phase 4 guidance &mdash; the lifetime of a technology averaged to allow for degradation, derived by the Carbon Trust, and the same source BEES used for its own lifetimes. Three measures Salix does not list are filled from elsewhere: cooled storage takes the 10-year compressor life for walk-in refrigeration in EIA's Appendix C, the same reading the US Department of Energy's Scout model makes of that table; small appliances and ICT take Scout's 9-year office equipment life, which it traces to a 2020 Lawrence Berkeley National Laboratory study; and compressed air takes Salix's 10.26 years for variable speed drives, which is a mapping rather than a compressed air figure, since a drive on the compressor is what such a project usually amounts to. Solar maintenance is NREL's Annual Technology Baseline 2025 for commercial rooftop PV, taken as the ratio of fixed O&amp;M to capex (1.03% a year) so that no exchange rate enters the model. The remaining maintenance comes from EIA's <em>Updated Buildings Sector Appliance and Equipment Costs and Efficiencies</em>, which holds annual maintenance constant across efficiency levels in every commercial table &mdash; chillers, boilers, heat pumps, air handling units and walk-in refrigeration alike &mdash; so a like-for-like efficiency upgrade is charged <em>no</em> incremental upkeep. That is a sourced zero rather than an omission. A fuel switch is different: EIA puts a rooftop heat pump at $4.22 per kBtu/h a year against a gas boiler's $2.63, so heat pumps carry the difference, 1.12% of their capex a year.</p>
   <p><strong>Read BEES with care.</strong> Its data is from 2014-15, so the lighting headroom it records has been partly taken already by LED conversions since; a site that has relit will not repeat these savings. Its capex figures are national averages across building sizes and sub-measures, not quotes, and its savings are <em>technical</em> potential rather than what is cost-effective at one site. It covers England and Wales, and it measures building services, so industrial <em>process</em> load and compressed air are absent entirely &mdash; the process pool here defaults to zero and must be entered from your own metering. BEES modelled its measures installed in sequence, ranked by internal rate of return and with dependence and exclusivity applied, so each published saving is already net of the others. This page therefore takes each fraction against the <em>baseline</em> end use rather than against what the measures above it have left, which would discount the same interaction twice; the pool is still drawn down so that the heat pump and solar lines see the reduced load, and a measure is capped, with a warning, where it asks for more than remains.</p>
-  <p><strong>Still not sourced.</strong> Upkeep for building controls, energy management and compressed air, none of which EIA covers &mdash; a controls contract is a genuinely new recurring cost, so those three keep placeholder rates and are marked in the measure list. The lives of cooled storage, small appliances, compressed air and energy management, which Salix does not list. The compressed air measure itself, absent from BEES. Solar &pound;/kWp above 50&nbsp;kW, and heat pump capex. Replace them with supplier quotes before any of these numbers reaches an investment committee.</p>
+  <p><strong>Still not sourced.</strong> Upkeep for building controls, energy management and compressed air, none of which EIA covers &mdash; a controls contract is a genuinely new recurring cost, so those three keep placeholder rates and are marked in the measure list. The life of energy management, which is a service rather than an asset and which no catalogue lists. The compressed air measure itself, whose saving is absent from BEES and whose life is mapped from a component rather than measured. Solar &pound;/kWp above 50&nbsp;kW, and heat pump capex. Replace them with supplier quotes before any of these numbers reaches an investment committee.</p>
   <p><strong>Where the zero bites.</strong> EIA compares one piece of kit against another of the same kind, so the sourced zero is right for a like-for-like swap: a better chiller for an old chiller. It is too generous where a BEES measure type quietly adds plant that was not there before &mdash; heat recovery under space heating, variable speed drives under ventilation &mdash; because that plant does need servicing. If a quote includes new equipment rather than a replacement, put its service cost into the maintenance field by hand.</p>
   <p><strong>Scope.</strong> A screening model for a first conversation, not an audit-grade estimate. Payback and IRR are pre-tax and exclude capital allowances, financing cost, and any disruption to operations during installation.</p>
 </footer>
@@ -533,8 +533,20 @@ var SECTORS = {
    same source BEES used for its own measure lifetimes (BEES Technical Annex:
    "The lifetimes of measures were sourced predominantly from Salix"), so lives
    and savings come from one consistent lineage. The `salix` property names the
-   row taken. Measures with no `salix` property keep an unsourced placeholder
-   life.
+   row taken.
+
+   Three measures Salix does not list carry a `lifeSrc` instead. Cooled storage:
+   10 years, the compressor life for commercial walk-in refrigeration in EIA's
+   Appendix C (its insulated box lasts 12); DOE's Scout model reads the same table
+   the same way, taking "average compressor life where broken out". Small
+   appliances and ICT: 9 years, the "office equipment" lifetime in Scout, which
+   traces it to Nubbe et al., "Grid-Interactive Efficient Building Technology
+   Cost, Performance, and Lifetime Characteristics", LBNL 2020, p.88, as the mean
+   of its low and high average life. Compressed air: 10.26 years, which is Salix's
+   persistence factor for variable speed drives and NOT a compressed air figure --
+   Salix has no compressed air row, and a VSD on the compressor is what a
+   compressed air efficiency project usually amounts to. Treat it as a mapping.
+   A measure with neither `salix` nor `lifeSrc` keeps an unsourced placeholder.
 
    Maintenance: the model needs the CHANGE in maintenance a measure causes, not
    the absolute cost of running the kit. In EIA's "Updated Buildings Sector
@@ -573,18 +585,18 @@ var MEASURES = [
     capexRate: 0.970, life: 14.25, salix: "Fans – high efficiency", maintRate: 0.0, maintSrc: "eia" },
   { key: "coldstore", name: "Cooled storage and refrigeration", bees: "Cooled storage", pools: [['elec','coldstore']],
     frac: { retail: 0.161, office: 0.199, hospitality: 0.407, industrial: 0.199, storage: 0.151, health: 0.199, education: 0.199, leisure: 0.286 },
-    capexRate: 0.558, life: 12, maintRate: 0.0, maintSrc: "eia" },
+    capexRate: 0.558, life: 10, lifeSrc: "EIA", maintRate: 0.0, maintSrc: "eia" },
   { key: "hotwater", name: "Hot water", bees: "Hot water", pools: [['elec','hotwater'],['gas','hotwater']],
     frac: { retail: 0.147, office: 0.177, hospitality: 0.085, industrial: 0.210, storage: 0.179, health: 0.180, education: 0.274, leisure: 0.267 },
     capexRate: 0.327, life: 12, salix: "Hot water – efficient taps", maintRate: 0.0, maintSrc: "eia" },
   { key: "appliances", name: "Small appliances and ICT", bees: "Small appliances", pools: [['elec','ict'],['elec','smallpower']],
     frac: { retail: 0.113, office: 0.114, hospitality: 0.103, industrial: 0.037, storage: 0.015, health: 0.053, education: 0.057, leisure: 0.103 },
-    capexRate: 1.494, life: 8, maintRate: 0.000 },
+    capexRate: 1.494, life: 9, lifeSrc: "LBNL", maintRate: 0.000 },
   { key: "distribution", name: "Services distribution (pumps, pipework)", bees: "Building services distribution systems", pools: [['elec','other'],['gas','other']],
     frac: { retail: 0.043, office: 0.189, hospitality: 0.016, industrial: 0.500, storage: 0.080, health: 0.025, education: 0.061, leisure: 0.007 },
     capexRate: 1.724, life: 25, salix: "Heating / hot water distribution", maintRate: 0.0, maintSrc: "passive" },
   { key: "compressed", name: "Compressed air and process", pools: [['elec','process']], source: null,
-    frac: { retail: 0.20, office: 0.20, hospitality: 0.20, industrial: 0.20, storage: 0.20, health: 0.20, education: 0.20, leisure: 0.20 }, capexRate: 0.60, life: 12, maintRate: 0.020 },
+    frac: { retail: 0.20, office: 0.20, hospitality: 0.20, industrial: 0.20, storage: 0.20, health: 0.20, education: 0.20, leisure: 0.20 }, capexRate: 0.60, life: 10.26, lifeSrc: "Salix VSD", maintRate: 0.020 },
   { key: "bms", name: "Building instrumentation and control", bees: "Building instrumentation and control", pools: "ALL",
     frac: { retail: 0.046, office: 0.052, hospitality: 0.050, industrial: 0.098, storage: 0.083, health: 0.082, education: 0.078, leisure: 0.072 },
     capexRate: 0.219, life: 8.42, salix: "BEMS", maintRate: 0.025 },
@@ -1135,7 +1147,7 @@ function buildMeasures() {
     var sub = m.special === "solar" ? "sized in assumptions · " + m.life + " yr Salix"
             : m.special === "hp" ? "replaces gas heating · " + m.life + " yr Salix"
             : (effFrac(m, STATE.sector) * 100).toFixed(0) + "% of " + poolLabel(m) +
-              " · " + m.life + " yr" + (m.salix ? " Salix" : " (unsourced life)") +
+              " · " + m.life + " yr" + (m.salix ? " Salix" : m.lifeSrc ? " " + m.lifeSrc : " (unsourced life)") +
               (m.bees ? "" : " · saving unsourced") +
               ((!m.maintSrc && m.maintRate > 0) ? " · unsourced upkeep" : "");
     return '<div class="measure"><input type="checkbox" id="m_' + m.key + '" data-mk="' + m.key + '"' +

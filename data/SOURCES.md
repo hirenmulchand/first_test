@@ -79,10 +79,30 @@ now share one lineage rather than being bolted together from unrelated studies.
 | Heat pumps | 20 | Air source heat pump (air to water) |
 | Solar PV | 22.5 | Solar PV |
 
+### The three Salix does not list
+
+| Measure | Years | Source |
+|---|---|---|
+| Cooled storage | 10 | [EIA Appendix C](https://www.eia.gov/analysis/studies/buildings/equipcosts/pdf/appendix-c.pdf), walk-in refrigeration **compressor** life (the insulated box lasts 12) |
+| Small appliances & ICT | 9 | [Nubbe et al., LBNL 2020](https://eta-publications.lbl.gov/sites/default/files/geb_technologies_data_report_final_v5_clean_ag_0.pdf) p.88, via [DOE Scout](https://github.com/trynthink/scout) "office equipment" |
+| Compressed air | 10.26 | Salix "Variable speed drives" — **a mapping, not a measurement** |
+
+Cooled storage is corroborated rather than just picked: DOE's Scout model reads
+the same EIA table and records that it takes "average compressor life where
+broken out", landing on 10.0 for walk-in and reach-in refrigerators and freezers
+and for supermarket display cases. Scout gives the ICT figure as the mean of the
+LBNL study's low and high average life.
+
+Compressed air is the weak one and is labelled as such in the page. Salix has no
+compressed air row; EIA and Scout are buildings-only; and the Danish Energy
+Agency's industrial catalogue, which looked like the natural home, turns out to
+cover process *heat* — heat pumps and boilers — not compressed air systems. A
+variable speed drive on the compressor is what such a project usually amounts to,
+so the VSD persistence factor stands in for it. Its saving is unsourced too.
+
 BEMS at 8.42 years is the one that bites: shorter than the 12 assumed before, and
-short enough that a 15-year appraisal now rebuys it. Salix lists nothing for cooled
-storage, small appliances, compressed air or energy management, which keep
-placeholder lives.
+short enough that a 15-year appraisal now rebuys it. Salix lists nothing for energy management, which is a
+service rather than an asset; that one keeps a placeholder life.
 
 **Caveat.** These are scheme appraisal conventions for assessing public sector grant
 applications, not measured equipment survival, and they are applied here to private
@@ -152,7 +172,7 @@ cost and saving side by side in table 4.4. What remains:
   outright that its model counts energy benefits only and that reduced maintenance
   costs are "not considered", so it cannot help here; UK figures live in commercial
   databases (BSRIA, CIBSE Guide M, SPONS).
-- Lives for cooled storage, small appliances, compressed air and energy management.
+- The life of energy management, a service rather than an asset.
 - The compressed air / process measure, absent from BEES entirely.
 - Solar £/kWp above 50 kW, and heat pump capex.
 - Heat pumps as a fuel switch: BEES predates them as a mainstream measure, so its

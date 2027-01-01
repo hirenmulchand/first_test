@@ -48,6 +48,11 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
     PVGIS 5.3), heat pump SCOP (Electrification of Heat).
     Asset lives are Salix PSDS Phase 4 persistence factors (the `salix` property
     names the row taken), which is the same source BEES used for its own lifetimes.
+    Three measures Salix omits carry a `lifeSrc` instead: `coldstore` 10 yr (EIA
+    Appendix C walk-in refrigeration compressor life, the reading DOE's Scout also
+    makes), `appliances` 9 yr (LBNL 2020 via Scout's "office equipment"), and
+    `compressed` 10.26 yr, which is Salix's variable speed drive factor standing in
+    because nothing covers compressed air — a mapping, and labelled so in the UI.
     Solar maintenance is NREL ATB 2025, held as a ratio of O&M to capex so no
     exchange rate enters the model. Other `maintRate` values carry a `maintSrc`
     saying where they came from: `eia` is a **sourced zero** — EIA's buildings
@@ -59,11 +64,10 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
     insulation and pipework. **Do not "fix" a zero `maintRate` that has a
     `maintSrc`** — it is a finding, not a gap.
   - *Placeholders*: `maintRate` for `bms`, `carbonmgmt` and `compressed`, which have
-    no `maintSrc` and which EIA does not cover; the lives of `coldstore`,
-    `appliances`, `compressed` and `carbonmgmt`; the `compressed` measure itself;
-    solar `£/kWp`; heat pump capex. A measure with no `bees` property has an
-    unsourced saving and one with no `salix` property an unsourced life; the UI
-    marks both.
+    no `maintSrc` and which EIA does not cover; the life of `carbonmgmt`, a service
+    rather than an asset; the `compressed` measure's saving; solar `£/kWp`; heat
+    pump capex. A measure with no `bees` property has an unsourced saving, and one
+    with neither `salix` nor `lifeSrc` an unsourced life; the UI marks both.
   The BEES data block in `index.html` is **generated**, not hand-written: edit
   `data/extract_bees.py` and `data/derive_bees.py` and regenerate rather than
   retyping numbers into the page.

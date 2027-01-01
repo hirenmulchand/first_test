@@ -297,16 +297,33 @@
       "solar": {
         "years": 22.5,
         "salix_row": "Solar PV"
+      },
+      "coldstore": {
+        "years": 10,
+        "source": "EIA, Updated Buildings Sector Appliance and Equipment Costs and Efficiencies, Appendix C, Commercial Walk-In Refrigerators",
+        "url": "https://www.eia.gov/analysis/studies/buildings/equipcosts/pdf/appendix-c.pdf",
+        "note": "Compressor average life 10 years; the insulated box lasts 12. The compressor is the binding constraint. Corroborated by DOE's Scout model, which reads the same table and states it takes 'average compressor life where broken out', giving 10.0 for walk-in and reach-in refrigerators and freezers and supermarket display cases."
+      },
+      "appliances": {
+        "years": 9,
+        "source": "Nubbe et al., 'Grid-Interactive Efficient Building Technology Cost, Performance, and Lifetime Characteristics', Lawrence Berkeley National Laboratory, 2020, p.88, via the US Department of Energy's Scout model ('office equipment' end use)",
+        "url": "https://eta-publications.lbl.gov/sites/default/files/geb_technologies_data_report_final_v5_clean_ag_0.pdf",
+        "scout_url": "https://github.com/trynthink/scout",
+        "note": "Scout records it as the mean of the study's low and high 'Average Life (yrs.)'."
+      },
+      "compressed": {
+        "years": 10.26,
+        "source": "Salix PSDS Phase 4 Appendix 1, 'Variable speed drives'",
+        "mapped": true,
+        "note": "NOT a compressed air figure. Salix has no compressed air row, and neither EIA, DOE Scout nor the Danish Energy Agency's industrial catalogue covers compressed air systems. A variable speed drive on the compressor is what a compressed air efficiency project usually amounts to, so the VSD persistence factor stands in. Treat it as a mapping, not a measurement."
       }
     },
     "not_listed_by_salix": [
-      "coldstore",
-      "appliances",
-      "compressed",
       "carbonmgmt"
     ],
     "caveat": "Persistence factors are scheme appraisal conventions for public sector grant assessment, not measured equipment survival. They are applied here to private sector assets.",
-    "replaces": "Unsourced placeholder lives for ten of the fourteen measures."
+    "replaces": "Unsourced placeholder lives for ten of the fourteen measures.",
+    "searched_for_the_rest": "EIA buildings equipment report (no compressed air, no ICT), DOE Scout (buildings only, no compressed air), Danish Energy Agency industrial catalogue (turned out to cover process heat - heat pumps and boilers - not compressed air systems), Salix (no compressed air row)."
   },
   "maintenance": {
     "principle": "The model needs the CHANGE in maintenance a measure causes, not the absolute cost of running the equipment. A site replacing an old chiller was already maintaining a chiller.",
