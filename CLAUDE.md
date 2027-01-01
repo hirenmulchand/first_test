@@ -20,13 +20,16 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
    the spine: each entry names the end-use pools it attacks, the fraction of the
    pool it removes, capex as £ per annual kWh saved, and asset life. Solar and
    heat pumps carry `special` flags and are handled by their own branches.
-2. **`compute()`** — the model. Spend is converted to kWh via tariff, apportioned
-   across end uses, then measures are applied **in array order against a mutable
-   `pool` object**. This sequencing is the whole point: each measure sees the load
-   the previous one left behind, which is what stops savings being double-counted.
-   Reordering `MEASURES` changes the answer. Solar must stay last so it is sized
-   against reduced demand; heat pumps must precede it because they add electrical
-   load that solar can then offset.
+2. **`compute()`** — the model. Spend is converted to kWh via tariff and
+   apportioned across end uses into a `baseline` object, which is copied to a
+   mutable `pool`. Each efficiency measure takes its fraction of the **`baseline`**
+   end use — not of the depleted `pool` — because BEES already netted its measures
+   against one another, so re-sequencing them would discount the same interaction
+   twice. The cut is still removed from `pool`, and capped at what `pool` holds,
+   with the shortfall returned as `unmet` so the UI can warn. `pool` therefore still
+   governs ordering for the two special measures: solar must stay last so it is
+   sized against reduced demand, and heat pumps must precede it because they add
+   electrical load that solar can then offset.
 3. **Finance helpers** — `npv`, `irr` (bisection, returns `null` without a sign
    change), `simplePayback`, `discountedPayback`. `flowsFor()` builds the cash
    flow series and is where escalation, solar degradation, mid-life inverter spend
@@ -43,9 +46,15 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
     `frac` and `capexRate` in `MEASURES` (BEES tables 4.5 and 4.4), tariffs
     (`TARIFF`, DESNZ QEP 3.4.2, by consumption band), solar yields (`REGIONS`,
     PVGIS 5.3), heat pump SCOP (Electrification of Heat).
-  - *Placeholders*: asset lives, maintenance rates, the `compressed` measure,
-    solar `£/kWp`, heat pump capex. A measure with no `bees` property is
-    unsourced and the UI marks it so.
+    Asset lives are Salix PSDS Phase 4 persistence factors (the `salix` property
+    names the row taken), which is the same source BEES used for its own lifetimes.
+    Solar maintenance is NREL ATB 2025, held as a ratio of O&M to capex so no
+    exchange rate enters the model.
+  - *Placeholders*: every `maintRate` except solar's; the lives of `coldstore`,
+    `appliances`, `compressed` and `carbonmgmt`; the `compressed` measure itself;
+    solar `£/kWp`; heat pump capex. A measure with no `bees` property has an
+    unsourced saving and one with no `salix` property an unsourced life; the UI
+    marks both.
   The BEES data block in `index.html` is **generated**, not hand-written: edit
   `data/extract_bees.py` and `data/derive_bees.py` and regenerate rather than
   retyping numbers into the page.
@@ -63,9 +72,9 @@ All logic lives in one `<script>` at the foot of `index.html`, in four layers:
   average. Changing sector clears any coefficient overrides, since an override
   typed against one sector means nothing in another.
 - **`pools: "ALL"`** marks a whole-site measure (BMS, carbon management) that
-  attacks every remaining end use in both fuels. Those must stay last among the
-  efficiency measures in `MEASURES`, after the specific ones have cut the load
-  they would otherwise claim against.
+  attacks every end use in both fuels. Their saving is still a share of baseline,
+  so order no longer changes what they claim — but it does decide who gets capped
+  when the pool runs dry, so keep them last among the efficiency measures.
 - **Grants are never auto-applied.** The grant panel lists UK programmes with
   their eligibility caveats as reference text only; the model applies nothing the
   user has not typed in. Do not add automatic grant eligibility logic without real

@@ -273,7 +273,7 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
     <section class="panel">
       <h2>Measures considered</h2>
       <div id="measureList"></div>
-      <p class="hint" style="font-size:0.72rem;color:var(--ink-faint);font-family:var(--mono);margin-top:10px">Measures are applied in sequence, each against the load the one before it left behind.</p>
+      <p class="hint" style="font-size:0.72rem;color:var(--ink-faint);font-family:var(--mono);margin-top:10px">Savings are shares of the baseline end use, as BEES reports them. Heat pumps and solar run last, against the load the efficiency measures leave behind.</p>
     </section>
 
     <section class="panel">
@@ -357,7 +357,7 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
 
     <section class="block">
       <h2>Measure by measure</h2>
-      <p class="note">Savings are year-one and at today's prices. Each line is measured against the load remaining after the lines above it, so the column does not double-count. IRR runs over the appraisal horizon and includes any replacement capex falling inside it.</p>
+      <p class="note">Savings are year-one and at today's prices. Each line is a share of the <em>baseline</em> end use, because BEES already netted its measures against each other; the load pool is still drawn down so that heat pumps and solar see what is left, and a line is capped where it asks for more than remains. IRR runs over the appraisal horizon and includes any replacement capex falling inside it.</p>
       <div class="tablewrap">
         <table id="measureTable">
           <thead><tr>
@@ -401,9 +401,9 @@ footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--r
 </div>
 
 <footer class="foot">
-  <p><strong>Sourced.</strong> End-use load splits, measure savings and measure capex all come from the <strong>Building Energy Efficiency Survey (BEES)</strong>, DECC/DESNZ, 2014-15, England and Wales: table B.3 for the split of each sector's energy across end uses, table 4.5 for technical abatement potential by measure and sector, and table 4.4 for the capital cost of each measure type against the energy it saves, which gives the &pound; per annual kWh saved used here. Tariffs are DESNZ Quarterly Energy Prices table 3.4.2, 2026 Q3 provisional, including the Climate Change Levy, picked by the site's own consumption band (Open Government Licence v3.0). Solar yields are PVGIS 5.3 from the EU Commission's Joint Research Centre, queried per region at optimal tilt and derated for the mounting you choose. The 2.8 heat pump SCOP is the median measured SPF from the Electrification of Heat demonstration project, which monitored domestic retrofits rather than commercial plant.</p>
-  <p><strong>Read BEES with care.</strong> Its data is from 2014-15, so the lighting headroom it records has been partly taken already by LED conversions since; a site that has relit will not repeat these savings. Its capex figures are national averages across building sizes and sub-measures, not quotes, and its savings are <em>technical</em> potential rather than what is cost-effective at one site. It covers England and Wales, and it measures building services, so industrial <em>process</em> load and compressed air are absent entirely &mdash; the process pool here defaults to zero and must be entered from your own metering. BEES also sums its measure types without netting their interactions; this model instead applies them in sequence against a falling baseline, so its totals run below BEES's own.</p>
-  <p><strong>Still not sourced.</strong> Asset lives, maintenance rates, the compressed air measure, solar &pound;/kWp above 50&nbsp;kW, and the heat pump capex. Replace them with supplier quotes before any of these numbers reaches an investment committee.</p>
+  <p><strong>Sourced.</strong> End-use load splits, measure savings and measure capex all come from the <strong>Building Energy Efficiency Survey (BEES)</strong>, DECC/DESNZ, 2014-15, England and Wales: table B.3 for the split of each sector's energy across end uses, table 4.5 for technical abatement potential by measure and sector, and table 4.4 for the capital cost of each measure type against the energy it saves, which gives the &pound; per annual kWh saved used here. Tariffs are DESNZ Quarterly Energy Prices table 3.4.2, 2026 Q3 provisional, including the Climate Change Levy, picked by the site's own consumption band (Open Government Licence v3.0). Solar yields are PVGIS 5.3 from the EU Commission's Joint Research Centre, queried per region at optimal tilt and derated for the mounting you choose. The 2.8 heat pump SCOP is the median measured SPF from the Electrification of Heat demonstration project, which monitored domestic retrofits rather than commercial plant. Asset lives are the persistence factors in Appendix 1 of Salix Finance's Public Sector Decarbonisation Scheme Phase 4 guidance &mdash; the lifetime of a technology averaged to allow for degradation, derived by the Carbon Trust, and the same source BEES used for its own lifetimes. Solar maintenance is NREL's Annual Technology Baseline 2025 for commercial rooftop PV, taken as the ratio of fixed O&amp;M to capex (1.03% a year) so that no exchange rate enters the model.</p>
+  <p><strong>Read BEES with care.</strong> Its data is from 2014-15, so the lighting headroom it records has been partly taken already by LED conversions since; a site that has relit will not repeat these savings. Its capex figures are national averages across building sizes and sub-measures, not quotes, and its savings are <em>technical</em> potential rather than what is cost-effective at one site. It covers England and Wales, and it measures building services, so industrial <em>process</em> load and compressed air are absent entirely &mdash; the process pool here defaults to zero and must be entered from your own metering. BEES modelled its measures installed in sequence, ranked by internal rate of return and with dependence and exclusivity applied, so each published saving is already net of the others. This page therefore takes each fraction against the <em>baseline</em> end use rather than against what the measures above it have left, which would discount the same interaction twice; the pool is still drawn down so that the heat pump and solar lines see the reduced load, and a measure is capped, with a warning, where it asks for more than remains.</p>
+  <p><strong>Still not sourced.</strong> Maintenance for everything except solar: no open dataset was found covering incremental O&amp;M for UK commercial energy measures, so those rates remain placeholders, and because they are small relative to savings they flatter IRR slightly if set too low. Also unsourced: the lives of cooled storage, small appliances, compressed air and energy management, which Salix does not list; the compressed air measure itself, absent from BEES; solar &pound;/kWp above 50&nbsp;kW; and heat pump capex. Replace them with supplier quotes before any of these numbers reaches an investment committee.</p>
   <p><strong>Scope.</strong> A screening model for a first conversation, not an audit-grade estimate. Payback and IRR are pre-tax and exclude capital allowances, financing cost, and any disruption to operations during installation.</p>
 </footer>
 </div>
@@ -521,47 +521,61 @@ var SECTORS = {
    annual kWh saved -- a national average across building sizes and sub-measures.
    Where a sector's pool was under 100 GWh, or the ratio exceeded 90% (rounding in
    small cells), the England-and-Wales figure is used instead; those are marked
-   natl: true. BEES sums its measure types without netting interactions; this model
-   instead applies them in sequence against a falling baseline, so its totals are
-   more conservative than BEES's own. */
+   natl: true. BEES installed its measures in sequence, ranked by IRR, with
+   dependence and exclusivity applied, so each published saving is already net of
+   the others -- which is why compute() takes these fractions against the baseline
+   end use rather than against the depleted pool. */
+/* Asset lives: Salix Finance, Public Sector Decarbonisation Scheme Phase 4
+   Guidance Notes, Appendix 1 "Examples of eligible technologies" -- the
+   persistence factor, which Salix derives from Carbon Trust work and defines as
+   the lifetime of the technology averaged to allow for degradation. This is the
+   same source BEES used for its own measure lifetimes (BEES Technical Annex:
+   "The lifetimes of measures were sourced predominantly from Salix"), so lives
+   and savings come from one consistent lineage. The `salix` property names the
+   row taken. Measures with no `salix` property keep an unsourced placeholder
+   life, and every maintRate except solar's is an unsourced placeholder. */
 var MEASURES = [
   { key: "lighting", name: "Lighting upgrade (LED and controls)", bees: "Lighting", pools: [['elec','lighting']],
     frac: { retail: 0.472, office: 0.565, hospitality: 0.580, industrial: 0.321, storage: 0.448, health: 0.543, education: 0.497, leisure: 0.545 },
-    capexRate: 0.403, life: 12, maintRate: 0.010 },
+    capexRate: 0.403, life: 13, salix: "LED – same fitting", maintRate: 0.01 },
   { key: "fabric", name: "Building fabric", bees: "Building fabric", pools: [['elec','heating'],['gas','heating']],
     frac: { retail: 0.103, office: 0.135, hospitality: 0.170, industrial: 0.128, storage: 0.105, health: 0.125, education: 0.117, leisure: 0.124 },
-    capexRate: 0.770, life: 30, maintRate: 0.000 },
+    capexRate: 0.770, life: 30, salix: "Roof insulation", maintRate: 0.0 },
   { key: "heatplant", name: "Space heating plant", bees: "Space heating", pools: [['elec','heating'],['gas','heating']],
     frac: { retail: 0.119, office: 0.169, hospitality: 0.164, industrial: 0.098, storage: 0.106, health: 0.143, education: 0.165, leisure: 0.175 },
-    capexRate: 0.403, life: 20, maintRate: 0.020 },
+    capexRate: 0.403, life: 20, salix: "Thermal stores / electric boiler", maintRate: 0.02 },
   { key: "cooling", name: "Air conditioning and cooling", bees: "Air conditioning and cooling", pools: [['elec','cooling'],['gas','cooling']],
     frac: { retail: 0.232, office: 0.250, hospitality: 0.250, industrial: 0.213, storage: 0.133, health: 0.311, education: 0.210, leisure: 0.226 },
-    capexRate: 1.054, life: 15, maintRate: 0.025 },
+    capexRate: 1.054, life: 14.44, salix: "Energy efficient chillers", maintRate: 0.025 },
   { key: "ventilation", name: "Ventilation and fan drives", bees: "Ventilation", pools: [['elec','fans']],
     frac: { retail: 0.570, office: 0.514, hospitality: 0.492, industrial: 0.603, storage: 0.520, health: 0.571, education: 0.467, leisure: 0.465 },
-    capexRate: 0.970, life: 15, maintRate: 0.015 },
+    capexRate: 0.970, life: 14.25, salix: "Fans – high efficiency", maintRate: 0.015 },
   { key: "coldstore", name: "Cooled storage and refrigeration", bees: "Cooled storage", pools: [['elec','coldstore']],
     frac: { retail: 0.161, office: 0.199, hospitality: 0.407, industrial: 0.199, storage: 0.151, health: 0.199, education: 0.199, leisure: 0.286 },
     capexRate: 0.558, life: 12, maintRate: 0.020 },
   { key: "hotwater", name: "Hot water", bees: "Hot water", pools: [['elec','hotwater'],['gas','hotwater']],
     frac: { retail: 0.147, office: 0.177, hospitality: 0.085, industrial: 0.210, storage: 0.179, health: 0.180, education: 0.274, leisure: 0.267 },
-    capexRate: 0.327, life: 15, maintRate: 0.015 },
+    capexRate: 0.327, life: 12, salix: "Hot water – efficient taps", maintRate: 0.015 },
   { key: "appliances", name: "Small appliances and ICT", bees: "Small appliances", pools: [['elec','ict'],['elec','smallpower']],
     frac: { retail: 0.113, office: 0.114, hospitality: 0.103, industrial: 0.037, storage: 0.015, health: 0.053, education: 0.057, leisure: 0.103 },
     capexRate: 1.494, life: 8, maintRate: 0.000 },
   { key: "distribution", name: "Services distribution (pumps, pipework)", bees: "Building services distribution systems", pools: [['elec','other'],['gas','other']],
     frac: { retail: 0.043, office: 0.189, hospitality: 0.016, industrial: 0.500, storage: 0.080, health: 0.025, education: 0.061, leisure: 0.007 },
-    capexRate: 1.724, life: 20, maintRate: 0.010 },
+    capexRate: 1.724, life: 25, salix: "Heating / hot water distribution", maintRate: 0.01 },
   { key: "compressed", name: "Compressed air and process", pools: [['elec','process']], source: null,
     frac: { retail: 0.20, office: 0.20, hospitality: 0.20, industrial: 0.20, storage: 0.20, health: 0.20, education: 0.20, leisure: 0.20 }, capexRate: 0.60, life: 12, maintRate: 0.020 },
   { key: "bms", name: "Building instrumentation and control", bees: "Building instrumentation and control", pools: "ALL",
     frac: { retail: 0.046, office: 0.052, hospitality: 0.050, industrial: 0.098, storage: 0.083, health: 0.082, education: 0.078, leisure: 0.072 },
-    capexRate: 0.219, life: 12, maintRate: 0.025 },
+    capexRate: 0.219, life: 8.42, salix: "BEMS", maintRate: 0.025 },
   { key: "carbonmgmt", name: "Carbon and energy management", bees: "Carbon and Energy Management", pools: "ALL",
     frac: { retail: 0.050, office: 0.070, hospitality: 0.043, industrial: 0.095, storage: 0.069, health: 0.111, education: 0.113, leisure: 0.080 },
     capexRate: 0.128, life: 5, maintRate: 0.050 },
-  { key: "hp",    name: "Heat pumps (gas to electric)", special: "hp",    life: 18, maintRate: 0.020 },
-  { key: "solar", name: "Solar PV",                      special: "solar", life: 25, maintRate: 0.010,
+  { key: "hp",    name: "Heat pumps (gas to electric)", special: "hp",    life: 20, salix: "Air source heat pump (air to water)", maintRate: 0.02 },
+  /* Solar maintenance: NREL Annual Technology Baseline 2025 v2.0.0, Commercial PV
+     (rooftop), Moderate case, 2025 -- fixed O&M $17.18/kW-yr against CAPEX
+     $1,666/kW, i.e. 1.03% of capex a year. Taken as a ratio so no exchange rate
+     enters the model. */
+  { key: "solar", name: "Solar PV",                      special: "solar", life: 22.5, salix: "Solar PV", maintRate: 0.0103,
     midlife: { year: 12, share: 0.15 } }
 ];
 
@@ -697,7 +711,7 @@ function compute() {
 
   selected.forEach(function (m) {
     var c = S.coeff[m.key] || {};
-    var elecSaved = 0, gasSaved = 0, capex = 0, detail = "";
+    var elecSaved = 0, gasSaved = 0, capex = 0, detail = "", unmetKwh = 0;
 
     if (m.special === "solar") {
       var kwp = Math.max(0, Number(S.solarKwp) || 0);
@@ -730,24 +744,30 @@ function compute() {
       detail = "SCOP " + S.scop.toFixed(1) + " · " + Math.round(heatDemand).toLocaleString("en-GB") + " kWh heat, " +
                Math.round(elecIn).toLocaleString("en-GB") + " kWh electricity in";
     } else {
+      /* BEES modelled its measures installed in sequence, ranked by IRR, with
+         dependence and exclusivity applied (Technical Annex, abatement model), so
+         each published saving is ALREADY net of the measures around it. The
+         fraction is therefore taken against the BASELINE end use, not against
+         whatever the measures above have left. Applying it to the depleted pool
+         would discount the interaction a second time. The pool is still drawn
+         down, so the heat pump and solar lines below see the reduced load, and
+         the cut is capped at what remains where measures overlap. */
       var frac = effFrac(m, S.sector);
       var targets = (m.pools === "ALL") ? [["elec", "*"], ["gas", "*"]] : m.pools;
       targets.forEach(function (pr) {
         var fuel = pr[0], use = pr[1];
-        if (use === "*") {
-          for (var kk in pool[fuel]) {
-            var cut = pool[fuel][kk] * frac;
-            pool[fuel][kk] -= cut;
-            if (fuel === "elec") elecSaved += cut; else gasSaved += cut;
-          }
-        } else {
-          var avail = pool[fuel][use] || 0, cut2 = avail * frac;
-          pool[fuel][use] = avail - cut2;
-          if (fuel === "elec") elecSaved += cut2; else gasSaved += cut2;
-        }
+        var uses = (use === "*") ? Object.keys(pool[fuel]) : [use];
+        uses.forEach(function (kk) {
+          var want = (baseline[fuel][kk] || 0) * frac;
+          var have = pool[fuel][kk] || 0;
+          var cut = Math.min(want, have);
+          pool[fuel][kk] = have - cut;
+          unmetKwh += (want - cut);
+          if (fuel === "elec") elecSaved += cut; else gasSaved += cut;
+        });
       });
       capex = (elecSaved + gasSaved) * effCapexRate(m);
-      detail = (frac * 100).toFixed(0) + "% of " + poolLabel(m) +
+      detail = (frac * 100).toFixed(0) + "% of baseline " + poolLabel(m) +
                (m.bees ? " · BEES" : " · not in BEES");
     }
 
@@ -757,7 +777,7 @@ function compute() {
     var life = m.life;
 
     rows.push({
-      key: m.key, name: m.name, detail: detail, capex: capex,
+      key: m.key, name: m.name, detail: detail, capex: capex, unmet: unmetKwh,
       elecSaved: elecSaved, gasSaved: gasSaved, kwhSaved: elecSaved + gasSaved,
       saving: saving, maint: maint, life: life, midlife: m.midlife || null
     });
@@ -993,9 +1013,13 @@ function render() {
         (r.key === "hp" ? "At " + S.elecPrice + "p electricity against " + S.gasPrice + "p gas, the spark gap needs a SCOP above " +
           (S.elecPrice / S.gasPrice * (S.boilerEff / 100)).toFixed(1) + " just to break even on fuel cost." : "")]);
     if (r.life < res.H)
-      flags.push(["warn", "~", r.name + " has a " + r.life + "-year life inside a " + res.H + "-year horizon, so the model buys it again at full cost in year " + (r.life + 1) + "."]);
+      flags.push(["warn", "~", r.name + " has " + (/^(8|11|18)(\.|$)/.test(String(r.life)) ? "an " : "a ") + r.life +
+        "-year life inside a " + res.H + "-year horizon, so the model buys it again at full cost in year " +
+        Math.ceil(r.life + 1) + "."]);
     if (r.irr !== null && r.irr > 0.5)
       flags.push(["warn", "!", r.name + " returns " + pct(r.irr, 0) + " on BEES coefficients. Returns that high usually mean the site is further along than the 2014-15 survey baseline assumes, or that the national average capex understates what this site would be quoted. Get a price before believing it."]);
+    if (r.unmet > 1)
+      flags.push(["warn", "~", r.name + " wanted " + kwh(r.unmet) + " more than the end use still had left, so it was capped. Measures above it are already taking that load; read the two as alternatives rather than adding both."]);
     if (r.key === "lighting")
       flags.push(["warn", "i", "BEES measured lighting headroom in 2014-15, before most LED conversion. If this site has already relit, cut the saving to the share of fittings still to do."]);
   });
@@ -1090,7 +1114,8 @@ function buildMeasures() {
     var sub = m.special === "solar" ? "sized in assumptions · " + m.life + " yr life"
             : m.special === "hp" ? "replaces gas heating · " + m.life + " yr life"
             : (effFrac(m, STATE.sector) * 100).toFixed(0) + "% of " + poolLabel(m) +
-              " · " + m.life + " yr" + (m.bees ? "" : " · unsourced");
+              " · " + m.life + " yr" + (m.salix ? " Salix" : " (unsourced life)") +
+              (m.bees ? "" : " · saving unsourced");
     return '<div class="measure"><input type="checkbox" id="m_' + m.key + '" data-mk="' + m.key + '"' +
       (STATE.on[m.key] ? " checked" : "") + '><label for="m_' + m.key + '"><div class="mname">' + m.name +
       '</div><div class="mmeta">' + sub + '</div></label></div>';

@@ -55,12 +55,60 @@ instead, so it runs below BEES's own totals.
   projections to 2050 in real terms. These should replace the flat energy-inflation
   input, which is currently a single user-entered percentage.
 
+## Asset lives — Salix
+
+[**Public Sector Decarbonisation Scheme Phase 4 Guidance Notes**](https://www.salixfinance.co.uk/sites/default/files/2024-09/Phase%204%20PSDS%20Guidance%20Notes.pdf),
+Salix Finance, Appendix 1. The column is the **persistence factor**: Salix defines it
+as the lifetime of the technology *averaged to allow for degradation*, and derives it
+from Carbon Trust work. Low carbon heating rows carry a plain lifetime instead.
+
+This is the source BEES used for its own lifetimes — the Technical Annex says "the
+lifetimes of measures were sourced predominantly from Salix" — so lives and savings
+now share one lineage rather than being bolted together from unrelated studies.
+
+| Measure | Years | Salix row |
+|---|---|---|
+| Lighting | 13 | LED – same fitting (new fitting is 25) |
+| Building fabric | 30 | Roof insulation (fabric spans 27–60) |
+| Space heating plant | 20 | Thermal stores / electric boiler |
+| Cooling | 14.44 | Energy efficient chillers (plant alone 8.21) |
+| Ventilation | 14.25 | Fans – high efficiency (AHU fans 23.75) |
+| Hot water | 12 | Efficient taps / electric point-of-use |
+| Services distribution | 25 | Heating and hot water distribution |
+| Building controls | **8.42** | BEMS |
+| Heat pumps | 20 | Air source heat pump (air to water) |
+| Solar PV | 22.5 | Solar PV |
+
+BEMS at 8.42 years is the one that bites: shorter than the 12 assumed before, and
+short enough that a 15-year appraisal now rebuys it. Salix lists nothing for cooled
+storage, small appliances, compressed air or energy management, which keep
+placeholder lives.
+
+**Caveat.** These are scheme appraisal conventions for assessing public sector grant
+applications, not measured equipment survival, and they are applied here to private
+sector assets.
+
+## Solar maintenance — NREL ATB
+
+[**Annual Technology Baseline 2025**](https://oedi-data-lake.s3.amazonaws.com/ATB/electricity/csv/2025/v2.0.0/ATBe.csv)
+v2.0.0, Commercial PV (rooftop), Moderate case: fixed O&M $17.18/kW-yr against capex
+$1,666/kW, so **1.03% of capex a year**. Taken as a ratio deliberately, so that no
+exchange rate enters the model — only the US cost *structure* is borrowed, not its
+dollar values. It nearly confirms the 1.0% placeholder it replaces. Upstream:
+Ramasamy et al., NREL, [doi:10.2172/2005540](https://doi.org/10.2172/2005540).
+
 ## Still unsourced
 
 BEES closed the capex gap this file previously called unclosable, by publishing
 cost and saving side by side in table 4.4. What remains:
 
-- Asset lives and maintenance rates for every measure.
+- **Maintenance for everything except solar.** No open dataset was found covering
+  incremental O&M for UK commercial energy measures. BEES excludes maintenance from
+  its abatement model, Salix does not cost it, and the ATB covers generation only.
+  UK figures live in commercial databases (BSRIA, CIBSE Guide M, SPONS). Those rates
+  stay placeholders, and since they are small against savings they flatter IRR
+  slightly if set too low.
+- Lives for cooled storage, small appliances, compressed air and energy management.
 - The compressed air / process measure, absent from BEES entirely.
 - Solar £/kWp above 50 kW, and heat pump capex.
 - Heat pumps as a fuel switch: BEES predates them as a mainstream measure, so its
@@ -73,3 +121,19 @@ them. Its figures stay in `sourced-assumptions.json` for comparison — its LED
 saving of 33% of interior lighting against BEES's 47–58% is the sharpest
 disagreement, and the gap is mostly baseline vintage: ComStock models a partly
 converted 2025 stock, BEES a 2014–15 one.
+
+## Corrections to this file
+
+**BEES measure interaction.** This file and the page previously said BEES sums its
+measure types without netting their interactions, and that the model therefore
+re-sequenced them against a declining pool. That was wrong. The BEES Technical Annex
+describes the abatement model installing measures *in sequence, ranked by internal
+rate of return, with dependence and exclusivity applied*, so every published saving
+is already net of the others. Re-sequencing discounted the same interaction twice.
+Fractions are now taken against the baseline end use; the pool is still drawn down so
+heat pumps and solar see the reduced load, and a measure is capped with a warning
+where it asks for more than remains. The default Offices case moved from roughly 30%
+to 37% portfolio IRR as a result.
+
+**BEES format.** An earlier version of this file said BEES was PDF-only and needed
+table extraction. It publishes Excel tables.
